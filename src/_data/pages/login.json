@@ -72,7 +72,7 @@
   "verify": {
     "title": "輸入驗證碼",
     "label": "驗證碼",
-    "placeholder": "信裡的 6 位數字",
+    "placeholder": "信裡的數字",
     "text_signup": "差一步！我們寄了一組驗證碼到 {email}，輸入信裡的數字就完成開通。沒收到的話，看看垃圾郵件匣。",
     "text_unconfirmed": "{email} 還沒完成驗證。請輸入之前收到的驗證碼，或按「重寄驗證碼」收一組新的。",
     "text_recovery": "我們寄了一組驗證碼到 {email}，輸入後就能設定新密碼。"

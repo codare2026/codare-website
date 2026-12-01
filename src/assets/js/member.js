@@ -209,6 +209,9 @@
     const avatarUrl = () => (me.avatar_path ? `${cfg.url}/storage/v1/object/public/avatars/${me.avatar_path}` : DEFAULT_AVATAR);
     const fill = () => {
       member.querySelectorAll("[data-avatar]").forEach((img) => { img.src = avatarUrl(); });
+      try { localStorage.setItem("cd_avatar", avatarUrl()); } catch (e) {}
+      const navImg = document.querySelector("[data-nav-login] img");
+      if (navImg) navImg.src = avatarUrl();
       const reset = member.querySelector("[data-avatar-reset]");
       if (reset) reset.hidden = !me.avatar_path;
       set("nickname", me.nickname);
@@ -347,6 +350,8 @@
       fill();
     };
     const avatarInput = member.querySelector("[data-avatar-input]");
+    const avatarPick = member.querySelector("[data-avatar-pick]");
+    if (avatarPick) avatarPick.addEventListener("click", () => avatarInput.click());
     if (avatarInput) avatarInput.addEventListener("change", async () => {
       const file = avatarInput.files[0];
       avatarInput.value = "";
@@ -360,7 +365,7 @@
         if (error) throw error;
         await saveAvatarPath(`${key}?v=${Date.now()}`);
         avatarSay(M.avatar.done, "ok");
-      } catch (e) { avatarSay(M.avatar.failed, "error"); }
+      } catch (e) { console.error("avatar upload", e); avatarSay(M.avatar.failed, "error"); }
     });
     const avatarReset = member.querySelector("[data-avatar-reset]");
     if (avatarReset) avatarReset.addEventListener("click", async () => {
@@ -372,7 +377,7 @@
     });
 
     member.querySelector("[data-logout]").addEventListener("click", async () => {
-      try { localStorage.removeItem("cd_boat_ocean"); } catch (e) {}
+      try { localStorage.removeItem("cd_boat_ocean"); localStorage.removeItem("cd_avatar"); } catch (e) {}
       await sb.auth.signOut();
       location.href = "/";
     });

@@ -226,6 +226,7 @@ grant execute on function public.claim_port_stamp(text, int[]) to authenticated;
 -- ═══════════ 三、護照大頭照 ═══════════
 -- 會員可以上傳一張照片放在護照上；沒上傳就用口袋營養獅的 Logo。
 -- 照片放在 Storage 的 avatars 資料夾，每個人只能改自己的那一格；照片是公開的（顯示在護照上）。
+-- 上傳時「覆蓋舊照片」需要讀、新增、修改三種權限，所以下面三條都要有。
 alter table public.members add column if not exists avatar_path text
   check (avatar_path is null or char_length(avatar_path) <= 200);
 grant update (avatar_path) on public.members to authenticated;
@@ -238,6 +239,9 @@ on conflict (id) do update
 drop policy if exists "avatars: upload own" on storage.objects;
 create policy "avatars: upload own" on storage.objects for insert to authenticated
   with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "avatars: read own" on storage.objects;
+create policy "avatars: read own" on storage.objects for select to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists "avatars: replace own" on storage.objects;
 create policy "avatars: replace own" on storage.objects for update to authenticated
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);

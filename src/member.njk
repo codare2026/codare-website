@@ -31,7 +31,8 @@ noindex: true
           <div class="member-card-top">
             <div class="member-avatar">
               <img src="/assets/img/seal.png" alt="" width="88" height="88" data-avatar>
-              <label class="member-avatar-btn">{{ M.avatar.change }}<input type="file" accept="image/jpeg,image/png,image/webp,image/heic" data-avatar-input hidden></label>
+              <button class="member-avatar-btn" type="button" data-avatar-pick>{{ M.avatar.change }}</button>
+              <input class="sr-only" type="file" accept="image/*" data-avatar-input tabindex="-1" aria-hidden="true">
               <button class="auth-link member-avatar-reset" type="button" data-avatar-reset hidden>{{ M.avatar.reset }}</button>
             </div>
             <div>

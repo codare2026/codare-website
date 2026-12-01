@@ -57,7 +57,7 @@
       <span class="online-now" data-online hidden><i aria-hidden="true"></i><b>1</b><span class="online-label">{{ pages.layout.nav.online }}</span></span>
       <a class="nav-login" data-nav-login href="/login/"{% if page.url == "/login/" %} aria-current="page"{% endif %}>{{ pages.layout.nav.login }}</a>
       {#- Signed in (Supabase keeps the session in localStorage): the button becomes 我的航海圖 -#}
-      <script>try{if(localStorage.getItem("sb-{{ supabase.url | replace('https://','') | replace('.supabase.co','') }}-auth-token")){var a=document.querySelector("[data-nav-login]");a.href="/member/";a.textContent={{ pages.layout.nav.member | scriptJson | safe }};}}catch(e){}</script>
+      <script>try{if(localStorage.getItem("sb-{{ supabase.url | replace('https://','') | replace('.supabase.co','') }}-auth-token")){var a=document.querySelector("[data-nav-login]");a.href="/member/";a.textContent={{ pages.layout.nav.member | scriptJson | safe }};a.classList.add("is-member");var i=document.createElement("img");i.alt="";i.src=localStorage.getItem("cd_avatar")||"/assets/img/seal.png";a.prepend(i);}}catch(e){}</script>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="menu-icon" aria-hidden="true"></span><span class="sr-only">選單</span>
       </button>
