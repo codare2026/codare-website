@@ -12,15 +12,22 @@
   const slug = quiz.dataset.port;
   const LEVELS = ["港邊見習生", "初次啟航者", "港灣巡航者", "近海探索者", "外海冒險者", "跨海航行者", "遠洋探險家", "大洋領航家", "極地遠征家", "環洋航行家"];
   const ref = cfg.url.replace("https://", "").split(".")[0];
-  const signedIn = () => { try { return !!localStorage.getItem(`sb-${ref}-auth-token`); } catch (e) { return false; } };
+  // 「保持登入」：勾選時登入狀態存在 localStorage（關掉瀏覽器也還在），沒勾就存在 sessionStorage（關掉就登出）
+  const remember = () => { try { return localStorage.getItem("cd_remember") !== "0"; } catch (e) { return true; } };
+  const authStorage = {
+    getItem: (k) => { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k); } catch (e) { return null; } },
+    setItem: (k, v) => { try { (remember() ? localStorage : sessionStorage).setItem(k, v); (remember() ? sessionStorage : localStorage).removeItem(k); } catch (e) {} },
+    removeItem: (k) => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} },
+  };
+  const signedIn = () => !!authStorage.getItem(`sb-${ref}-auth-token`);
 
   // Load supabase-js only for signed-in readers
   let client;
   const sb = () => client || (client = new Promise((resolve, reject) => {
-    if (window.supabase) return resolve(window.supabase.createClient(cfg.url, cfg.key));
+    if (window.supabase) return resolve(window.supabase.createClient(cfg.url, cfg.key, { auth: { storage: authStorage } }));
     const s = document.createElement("script");
     s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
-    s.onload = () => resolve(window.supabase.createClient(cfg.url, cfg.key));
+    s.onload = () => resolve(window.supabase.createClient(cfg.url, cfg.key, { auth: { storage: authStorage } }));
     s.onerror = reject;
     document.head.append(s);
   }));

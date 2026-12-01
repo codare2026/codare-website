@@ -36,7 +36,7 @@
     const scroller = map.closest("[data-seamap-scroll]");
     // Signed-in members: the boat waits where they last docked (or at their first goal) if that sea has ports
     try {
-      const keyed = Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k));
+      const keyed = [localStorage, sessionStorage].some((st) => Object.keys(st).some((k) => /^sb-.+-auth-token$/.test(k)));
       const ocean = keyed && localStorage.getItem("cd_boat_ocean");
       const port = ocean && map.querySelector(`.port-main[data-ocean="${ocean}"]:not(.is-building)`);
       if (port && sea.nodes[port.dataset.node]) {

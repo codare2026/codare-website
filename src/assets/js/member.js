@@ -8,7 +8,14 @@
   const hashInfo = new URLSearchParams(location.hash.slice(1));
   const linkError = hashInfo.get("error_code") || hashInfo.get("error");
   if (linkError && location.pathname.startsWith("/member/")) { location.replace("/login/" + location.hash); return; }
-  const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, detectSessionInUrl: true } });
+  // 「保持登入」：勾選時登入狀態存在 localStorage（關掉瀏覽器也還在），沒勾就存在 sessionStorage（關掉就登出）
+  const remember = () => { try { return localStorage.getItem("cd_remember") !== "0"; } catch (e) { return true; } };
+  const authStorage = {
+    getItem: (k) => { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k); } catch (e) { return null; } },
+    setItem: (k, v) => { try { (remember() ? localStorage : sessionStorage).setItem(k, v); (remember() ? sessionStorage : localStorage).removeItem(k); } catch (e) {} },
+    removeItem: (k) => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} },
+  };
+  const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, detectSessionInUrl: true, storage: authStorage } });
   const json = (sel) => { const el = document.querySelector(sel); return el ? JSON.parse(el.textContent) : {}; };
 
   /* ---------- /login/ ---------- */
@@ -87,6 +94,7 @@
     const home = location.origin;
 
     handle("login", async (form, f) => {
+      try { localStorage.setItem("cd_remember", f.get("remember") ? "1" : "0"); } catch (e) {}
       const { error } = await sb.auth.signInWithPassword({ email: f.get("email").trim(), password: f.get("password") });
       if (error && String(error.message).toLowerCase().includes("not confirmed")) return startVerify(f.get("email").trim(), "signup", V.text_unconfirmed);
       if (error) throw error;

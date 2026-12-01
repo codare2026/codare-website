@@ -29,7 +29,8 @@
     "birth_month_none": "不填",
     "agree_before": "我已閱讀並同意",
     "agree_link": "隱私權政策",
-    "agree_after": ""
+    "agree_after": "",
+    "remember": "保持登入（下次打開不用再登入）"
   },
   "buttons": {
     "login": "登入",

@@ -33,6 +33,7 @@ eleventyComputed:
           <input type="email" name="email" autocomplete="email" placeholder="{{ L.fields.email_placeholder }}" required></label>
         <label class="auth-field"><span>{{ L.fields.password }}</span>
           <span class="auth-pw"><input type="password" name="password" autocomplete="current-password" required minlength="8"><button type="button" class="auth-pw-toggle" data-pw-toggle>{{ L.buttons.show_password }}</button></span></label>
+        <label class="auth-agree auth-remember"><input type="checkbox" name="remember" checked><span>{{ L.fields.remember }}</span></label>
         <button class="btn btn-primary btn-block" type="submit">{{ L.buttons.login }}</button>
         <button class="auth-link" type="button" data-go="forgot">{{ L.buttons.forgot }}</button>
       </form>
