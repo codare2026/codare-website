@@ -20,6 +20,10 @@
       msg.textContent = text || "";
       msg.dataset.kind = kind;
       msg.hidden = !text;
+      // Long forms on a phone: bring the message into view
+      if (text && msg.getBoundingClientRect().top < 80) {
+        window.scrollTo({ top: auth.getBoundingClientRect().top + scrollY - 100, behavior: "smooth" });
+      }
     };
     const show = (name) => {
       views.forEach((v) => { v.hidden = v.dataset.view !== name; });
@@ -106,6 +110,7 @@
       if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return say(T.email_taken, "error");
       if (data.session) { location.href = "/member/"; return; }
       form.reset();
+      form.hidden = true; // only the "差一步" note stays; the 登入 tab is still there for after confirming
       say(T.signup_done, "ok");
     });
 
