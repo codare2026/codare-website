@@ -10,7 +10,7 @@
   "card": {
     "member_no": "學員編號",
     "level": "目前等級",
-    "stamps": "已蓋章",
+    "stamps": "已集章",
     "stamps_unit": "個",
     "first_sea": "首航海域",
     "goals": "學習目標",
@@ -23,7 +23,7 @@
     "title": "從這片海出發",
     "button": "出航"
   },
-  "passport_note": "讀完文章、把文章下面的題目答完（不用全對），就能在護照蓋一個章。章越多，等級越高！",
+  "passport_note": "讀完文章、把文章下面的題目答完（不用全對），就能在護照集一個章。章越多，等級越高！",
   "buttons": {
     "edit": "編輯資料",
     "save": "儲存",
@@ -36,7 +36,15 @@
     "no_profile": "找不到你的會員資料，請重新登入一次；還是不行的話，請聯繫我們。",
     "need_goals": "請選 1～3 片海",
     "save_failed": "沒有存成功，請稍後再試。",
-    "pending_done": "剛剛答完的港口已經幫你蓋進護照了！"
+    "pending_done": "剛剛答完的港口已經幫你收進護照了！"
   },
-  "passport_title": "我的航海護照"
+  "passport_title": "我的航海護照",
+  "avatar": {
+    "change": "換照片",
+    "reset": "改回預設",
+    "uploading": "照片上傳中…",
+    "done": "照片換好了！",
+    "too_big": "照片讀不出來，請換一張 JPG 或 PNG 試試。",
+    "failed": "照片沒有上傳成功，請稍後再試。"
+  }
 }

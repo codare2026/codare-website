@@ -1,6 +1,6 @@
-// 文章下面的小測驗答完 → 蓋航海護照的章。
-// 登入中：直接請資料庫蓋章（claim_port_stamp，資料庫會檢查題目有沒有答完）。
-// 沒登入：先記住這次的作答，請他登入／註冊；登入後在「我的航海圖」自動補蓋。
+// 文章下面的小測驗答完 → 航海護照集章升級。
+// 登入中：直接請資料庫集章（claim_port_stamp，資料庫會檢查題目有沒有答完）。
+// 沒登入：先記住這次的作答，請他登入／註冊；登入後在「我的航海圖」自動補集章。
 (() => {
   const quiz = document.querySelector("[data-quiz][data-port]");
   const cfgEl = document.querySelector("[data-supabase]");

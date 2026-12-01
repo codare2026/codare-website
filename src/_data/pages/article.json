@@ -14,17 +14,17 @@
     "correct": "答對了！",
     "wrong": "再想想～正確答案是：",
     "done": "全部答完了，這個港口插旗成功！",
-    "stamp_new": "蓋章成功！",
+    "stamp_new": "集章成功！",
     "stamp_again": "這個港口已經在你的護照裡囉",
-    "stamp_badge": "已蓋章",
+    "stamp_badge": "已集章",
     "stamp_level": "目前等級",
     "stamp_total": "護照裡已經有",
     "stamp_unit": "個章",
     "stamp_view": "看我的航海護照",
-    "stamp_login": "登入航海護照，就能把這個港口蓋進護照！",
+    "stamp_login": "登入航海護照，就能把這個港口的章收進護照！",
     "stamp_login_button": "登入",
     "stamp_signup_button": "免費註冊",
-    "stamp_error": "蓋章沒有成功，請稍後重新整理再答一次。",
-    "stamp_not_ready": "這個港口還沒開放蓋章，過幾分鐘再試試。"
+    "stamp_error": "集章沒有成功，請稍後重新整理再答一次。",
+    "stamp_not_ready": "這個港口還沒開放集章，過幾分鐘再試試。"
   }
 }

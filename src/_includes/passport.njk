@@ -19,7 +19,7 @@
       </div></div>
       <div class="pp-face pp-back"><div class="pp-page pp-holder">
         <p class="pp-page-title">持照人{% if not live %} <span class="pp-sample">範例</span>{% endif %}</p>
-        <div class="pp-holder-row"><img src="/assets/img/member1.png" alt=""><div><small>暱稱</small><b data-f="nickname">小海獅</b><small>學員編號</small><b class="pp-no" data-f="member_no">CD-0001</b></div></div>
+        <div class="pp-holder-row"><img class="pp-avatar" src="/assets/img/seal.png" alt="" data-avatar><div><small>暱稱</small><b data-f="nickname">小海獅</b><small>學員編號</small><b class="pp-no" data-f="member_no">CD-0001</b></div></div>
         <p class="pp-field"><small>首航海域</small><span data-f="first_sea">太平洋｜日常好好吃</span></p>
         <p class="pp-field"><small>目前等級</small><span data-f="level">港灣巡航者</span></p>
         <p class="pp-field pp-pledge"><small>出航宣言</small><span data-f="pledge">我想學會外食也能吃得均衡！</span></p>
@@ -49,7 +49,7 @@
     <div class="pp-leaf" data-pp-leaf>
       <div class="pp-face pp-front"><div class="pp-page pp-lecture">
         <p class="pp-ocean-name">🎤 講座紀念章</p>
-        <p class="pp-ocean-topic">參加講座，現場掃 QR Code 蓋章</p>
+        <p class="pp-ocean-topic">參加講座，現場掃 QR Code 集章</p>
         <div class="pp-stamps">
           {%- if not live %}<span class="pp-stamp pp-stamp-lecture" style="--r: -8deg;"><b>盲盒講座</b><small>2026.11.05</small></span>{% endif %}
           {%- for i in range(0 if live else 1, slots) %}<span class="pp-stamp is-empty"{% if live %} data-lecture-slot{% endif %}></span>{% endfor %}

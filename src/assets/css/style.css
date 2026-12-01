@@ -1015,3 +1015,23 @@ a.topbar-inner:hover .topbar-cta .arrow { transform: translateX(4px); }
 .quiz-stamp-text p { margin: 0; color: var(--body); font-size: 14px; }
 .quiz-stamp-text .quiz-stamp-title { font: 18px var(--round); color: var(--lake); }
 @media (max-width: 640px) { .quiz-stamp { flex-direction: column; text-align: center; } .quiz-stamp-text { align-items: center; } }
+
+/* Passport photo (default: the Co-Dare seal) */
+.member-avatar { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
+.member-avatar img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; background: var(--mint-pale); border: 3px solid #fff; box-shadow: 0 0 0 2.5px #3A3A36; }
+.member-avatar img[src$="seal.png"] { object-fit: contain; padding: 6px; }
+.member-avatar-btn { font-size: 13px; color: var(--lake); background: var(--mint-pale); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+.member-avatar-btn:hover { background: var(--mint); }
+.member-avatar-reset { font-size: 12px; padding: 0; }
+.member-avatar-reset[hidden] { display: none; }
+.pp-holder-row img.pp-avatar { object-fit: cover; padding: 0; }
+.pp-holder-row img.pp-avatar[src$="seal.png"] { object-fit: contain; padding: 2cqw; }
+
+/* Header: people on the site right now */
+.online-now { order: 3; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--lake); white-space: nowrap; }
+.online-now[hidden] { display: none; }
+.online-now i { width: 8px; height: 8px; border-radius: 50%; background: #3CC27A; box-shadow: 0 0 0 0 rgba(60, 194, 122, .5); animation: online-pulse 2s infinite; }
+.online-now b { font: 700 14px var(--en); }
+@keyframes online-pulse { 70% { box-shadow: 0 0 0 7px rgba(60, 194, 122, 0); } 100% { box-shadow: 0 0 0 0 rgba(60, 194, 122, 0); } }
+@media (max-width: 640px) { .online-now .online-label { display: none; } .header-inner { gap: 12px; } }
+@media (prefers-reduced-motion: reduce) { .online-now i { animation: none; } }

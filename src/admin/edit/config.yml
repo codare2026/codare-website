@@ -75,7 +75,7 @@ collections:
         required: false
         label_singular: 題目
         summary: "{{fields.question}}"
-        hint: 放在文章最後。讀者答完全部題目（不用全對）就完成這個港口；會員功能開放後，答完就能在航海護照蓋章。建議 2～3 題。
+        hint: 放在文章最後。讀者答完全部題目（不用全對）就完成這個港口；會員功能開放後，答完就能在航海護照集章升級。建議 2～3 題。
         fields:
           - { label: 題型, name: type, widget: select, options: [{ label: 單選題, value: single }, { label: 是非題（選項自動是「對／錯」）, value: tf }], default: single }
           - { label: 題目, name: question, widget: string }
@@ -298,9 +298,9 @@ collections:
               - { label: 答對時, name: correct, widget: string }
               - { label: 答錯時（後面會接正確答案）, name: wrong, widget: string }
               - { label: 全部答完時, name: done, widget: string }
-              - { label: 蓋章成功, name: stamp_new, widget: string }
-              - { label: 已經蓋過章, name: stamp_again, widget: string }
-              - { label: 標題旁的已蓋章標記, name: stamp_badge, widget: string }
+              - { label: 集章成功, name: stamp_new, widget: string }
+              - { label: 已經集過章, name: stamp_again, widget: string }
+              - { label: 標題旁的已集章標記, name: stamp_badge, widget: string }
               - { label: 「目前等級」字樣, name: stamp_level, widget: string }
               - { label: 「護照裡已經有」字樣, name: stamp_total, widget: string }
               - { label: 章的單位, name: stamp_unit, widget: string }
@@ -308,8 +308,8 @@ collections:
               - { label: 沒登入時的邀請, name: stamp_login, widget: string }
               - { label: 沒登入・登入按鈕, name: stamp_login_button, widget: string }
               - { label: 沒登入・註冊按鈕, name: stamp_signup_button, widget: string }
-              - { label: 蓋章失敗, name: stamp_error, widget: string }
-              - { label: 港口還沒開放蓋章, name: stamp_not_ready, widget: string }
+              - { label: 集章失敗, name: stamp_error, widget: string }
+              - { label: 港口還沒開放集章, name: stamp_not_ready, widget: string }
           - { label: 下一個港口, name: next_port, widget: string }
           - { label: 延伸閱讀區, name: related, widget: object, collapsed: true, fields: *heading_fields }
           - { label: 免責提醒, name: disclaimer, widget: text, hint: 顯示在每篇文章最後，以及全站頁尾 }
@@ -580,7 +580,7 @@ collections:
             fields:
               - { label: 學員編號, name: member_no, widget: string }
               - { label: 目前等級, name: level, widget: string }
-              - { label: 已蓋章, name: stamps, widget: string }
+              - { label: 已集章, name: stamps, widget: string }
               - { label: 章的單位, name: stamps_unit, widget: string }
               - { label: 首航海域, name: first_sea, widget: string }
               - { label: 學習目標標題, name: goals, widget: string }
@@ -595,6 +595,17 @@ collections:
             fields:
               - { label: 標題, name: title, widget: string }
               - { label: 按鈕, name: button, widget: string }
+          - label: 大頭照
+            name: avatar
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 換照片按鈕, name: change, widget: string }
+              - { label: 改回預設, name: reset, widget: string }
+              - { label: 上傳中, name: uploading, widget: string }
+              - { label: 上傳完成, name: done, widget: string }
+              - { label: 照片讀不出來, name: too_big, widget: string }
+              - { label: 上傳失敗, name: failed, widget: string }
           - { label: 護照區標題, name: passport_title, widget: string }
           - { label: 護照說明, name: passport_note, widget: text }
           - label: 按鈕
@@ -616,7 +627,7 @@ collections:
               - { label: 找不到會員資料, name: no_profile, widget: text }
               - { label: 沒選海, name: need_goals, widget: string }
               - { label: 儲存失敗, name: save_failed, widget: string }
-              - { label: 登入後補蓋章成功, name: pending_done, widget: string }
+              - { label: 登入後補集章成功, name: pending_done, widget: string }
 
       - name: layout
         label: 頁首選單與頁尾
@@ -632,6 +643,7 @@ collections:
               - { label: 合作夥伴, name: partners, widget: string }
               - { label: 登入按鈕, name: login, widget: string }
               - { label: 登入後的按鈕, name: member, widget: string }
+              - { label: 在線人數後面的字, name: online, widget: string, hint: 例如「人在線上」→ 顯示「● 12 人在線上」 }
           - label: 頁尾
             name: footer
             widget: object

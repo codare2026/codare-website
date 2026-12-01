@@ -1,5 +1,5 @@
 // 航海護照會員：登入／註冊／忘記密碼（/login/）和我的航海圖（/member/）。
-// 帳號用 Supabase Auth；會員資料在 public.members，每人只讀得到、改得到自己的（見 supabase/01-members.sql）。
+// 帳號用 Supabase Auth；會員資料在 public.members，每人只讀得到、改得到自己的（見 supabase/setup.sql）。
 (() => {
   const cfgEl = document.querySelector("[data-supabase]");
   if (!cfgEl || !window.supabase) return;
@@ -148,7 +148,12 @@
     let userId = null;
 
     const set = (name, text) => member.querySelectorAll(`[data-f="${name}"]`).forEach((el) => { el.textContent = text; });
+    const DEFAULT_AVATAR = "/assets/img/seal.png";
+    const avatarUrl = () => (me.avatar_path ? `${cfg.url}/storage/v1/object/public/avatars/${me.avatar_path}` : DEFAULT_AVATAR);
     const fill = () => {
+      member.querySelectorAll("[data-avatar]").forEach((img) => { img.src = avatarUrl(); });
+      const reset = member.querySelector("[data-avatar-reset]");
+      if (reset) reset.hidden = !me.avatar_path;
       set("nickname", me.nickname);
       set("member_no", me.member_no);
       set("first_sea", oceans[me.goals[0]] || "");
@@ -162,7 +167,7 @@
       const { data: s } = await sb.auth.getSession();
       if (!s.session) { location.replace("/login/"); return; }
       userId = s.session.user.id;
-      const { data, error } = await sb.from("members").select("member_no, nickname, goals, pledge, birth_month").eq("id", userId).maybeSingle();
+      const { data, error } = await sb.from("members").select("member_no, nickname, goals, pledge, birth_month, avatar_path").eq("id", userId).maybeSingle();
       if (error || !data) { loading.textContent = M.messages.no_profile; return; }
       me = data;
       fill();
@@ -260,6 +265,53 @@
       Object.assign(me, patch);
       fill();
       openEdit(false);
+    });
+
+    // 護照大頭照：縮成 400×400 的正方形 JPG 再上傳到 Storage 的 avatars/<自己的 id>/
+    const avatarMsg = member.querySelector("[data-avatar-msg]");
+    const avatarSay = (t, kind = "info") => { avatarMsg.textContent = t; avatarMsg.dataset.kind = kind; avatarMsg.hidden = !t; };
+    const square = (file) => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        const c = document.createElement("canvas");
+        c.width = c.height = 400;
+        c.getContext("2d").drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 400, 400);
+        URL.revokeObjectURL(img.src);
+        c.toBlob((b) => (b ? resolve(b) : reject(new Error("blob"))), "image/jpeg", 0.85);
+      };
+      img.onerror = () => reject(new Error("decode"));
+      img.src = URL.createObjectURL(file);
+    });
+    const saveAvatarPath = async (path) => {
+      const { error } = await sb.from("members").update({ avatar_path: path }).eq("id", userId);
+      if (error) throw error;
+      me.avatar_path = path;
+      fill();
+    };
+    const avatarInput = member.querySelector("[data-avatar-input]");
+    if (avatarInput) avatarInput.addEventListener("change", async () => {
+      const file = avatarInput.files[0];
+      avatarInput.value = "";
+      if (!file) return;
+      avatarSay(M.avatar.uploading);
+      let blob;
+      try { blob = await square(file); } catch (e) { return avatarSay(M.avatar.too_big, "error"); }
+      try {
+        const key = `${userId}/avatar.jpg`;
+        const { error } = await sb.storage.from("avatars").upload(key, blob, { upsert: true, contentType: "image/jpeg", cacheControl: "3600" });
+        if (error) throw error;
+        await saveAvatarPath(`${key}?v=${Date.now()}`);
+        avatarSay(M.avatar.done, "ok");
+      } catch (e) { avatarSay(M.avatar.failed, "error"); }
+    });
+    const avatarReset = member.querySelector("[data-avatar-reset]");
+    if (avatarReset) avatarReset.addEventListener("click", async () => {
+      try {
+        await sb.storage.from("avatars").remove([`${userId}/avatar.jpg`]);
+        await saveAvatarPath(null);
+        avatarSay("");
+      } catch (e) { avatarSay(M.avatar.failed, "error"); }
     });
 
     member.querySelector("[data-logout]").addEventListener("click", async () => {

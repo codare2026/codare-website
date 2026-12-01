@@ -25,10 +25,15 @@ noindex: true
       </div>
 
       <p class="member-flash" data-member-flash role="status" hidden></p>
+      <p class="auth-msg" data-avatar-msg role="status" hidden></p>
       <div class="member-grid">
         <div class="member-card">
           <div class="member-card-top">
-            <img src="/assets/img/member1.png" alt="" width="72" height="72">
+            <div class="member-avatar">
+              <img src="/assets/img/seal.png" alt="" width="88" height="88" data-avatar>
+              <label class="member-avatar-btn">{{ M.avatar.change }}<input type="file" accept="image/jpeg,image/png,image/webp,image/heic" data-avatar-input hidden></label>
+              <button class="auth-link member-avatar-reset" type="button" data-avatar-reset hidden>{{ M.avatar.reset }}</button>
+            </div>
             <div>
               <small>{{ M.card.member_no }}</small>
               <b class="member-no" data-f="member_no"></b>

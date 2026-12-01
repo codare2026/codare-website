@@ -54,6 +54,7 @@
       <a class="brand" href="/" aria-label="{{ site.name }} 首頁">
         <img src="/assets/img/logo.png" alt="{{ site.name }} Co-Dare" width="900" height="421">
       </a>
+      <span class="online-now" data-online hidden><i aria-hidden="true"></i><b>1</b><span class="online-label">{{ pages.layout.nav.online }}</span></span>
       <a class="nav-login" data-nav-login href="/login/"{% if page.url == "/login/" %} aria-current="page"{% endif %}>{{ pages.layout.nav.login }}</a>
       {#- Signed in (Supabase keeps the session in localStorage): the button becomes 我的航海圖 -#}
       <script>try{if(localStorage.getItem("sb-{{ supabase.url | replace('https://','') | replace('.supabase.co','') }}-auth-token")){var a=document.querySelector("[data-nav-login]");a.href="/member/";a.textContent={{ pages.layout.nav.member | scriptJson | safe }};}}catch(e){}</script>
@@ -138,5 +139,7 @@
 
 
   <script src="/assets/js/main.js" defer></script>
+  <script type="application/json" data-supabase-public>{{ { url: supabase.url, key: supabase.anon_key } | scriptJson | safe }}</script>
+  <script src="/assets/js/online.js" defer></script>
 </body>
 </html>

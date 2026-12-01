@@ -49,7 +49,7 @@
 ## 會員系統（第二階段）
 > 2026-12-01 進度：註冊／登入／忘記密碼／我的航海圖、隱私權政策已做好（/login/、/member/、/privacy/）。
 > 用和陪跑同一個 Supabase 專案，但官網會員走 Supabase Auth＋public.members（RLS，每人只讀寫自己），不碰陪跑的 cd 表。
-> 資料表：supabase/01-members.sql（要在 Supabase SQL Editor 執行一次）。下一步：蓋章、護照接真資料。
+> 資料表：supabase/setup.sql（要在 Supabase SQL Editor 執行一次）。集章升級、護照接真資料已完成。
 > 注意：陪跑系統（客戶介面2.0）把學員帳密存在 cd 表、用公開 anon key 讀寫，任何人都讀得到，需要另外處理。
 - 自己註冊（Email 或 Google）。和陪跑系統共用帳號，但官網註冊的人看不到任何陪跑資料，陪跑仍需營養師開通。
 - 註冊填：暱稱、學習目標（五大洋選 1～3）、出航宣言（選填）、生日月份（選填）。不收健康資料。
