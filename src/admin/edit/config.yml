@@ -461,14 +461,148 @@ collections:
               - { label: 信箱前面的字, name: mail_label, widget: string }
 
       - name: login
-        label: 登入頁（航海護照即將開航）
+        label: 航海護照・登入／註冊頁
         file: src/_data/pages/login.json
         fields:
           - { label: 搜尋結果顯示（SEO）, name: seo, widget: object, collapsed: true, fields: *seo_fields }
           - { label: 頁面標題區, name: head, widget: object, fields: *heading_fields }
-          - { label: 說明, name: text, widget: text }
-          - { label: 插畫對話框, name: bubble, widget: string }
-          - { label: LINE 按鈕文字, name: line_button, widget: string }
+          - label: 分頁
+            name: tabs
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 登入, name: login, widget: string }
+              - { label: 註冊, name: signup, widget: string }
+          - label: 欄位文字
+            name: fields
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Email 欄位, name: email, widget: string }
+              - { label: Email 範例, name: email_placeholder, widget: string }
+              - { label: 密碼欄位, name: password, widget: string }
+              - { label: 密碼提示, name: password_hint, widget: string }
+              - { label: 新密碼欄位, name: password_new, widget: string }
+              - { label: 暱稱欄位, name: nickname, widget: string }
+              - { label: 暱稱提示, name: nickname_hint, widget: string }
+              - { label: 暱稱範例, name: nickname_placeholder, widget: string }
+              - { label: 學習目標標題, name: goals, widget: string }
+              - { label: 學習目標提示, name: goals_hint, widget: string }
+              - { label: 出航宣言欄位, name: pledge, widget: string }
+              - { label: 出航宣言範例, name: pledge_placeholder, widget: string }
+              - { label: 生日月份欄位, name: birth_month, widget: string }
+              - { label: 生日不填的選項, name: birth_month_none, widget: string }
+              - { label: 同意文字（前）, name: agree_before, widget: string }
+              - { label: 同意文字（連結）, name: agree_link, widget: string }
+              - { label: 同意文字（後）, name: agree_after, widget: string, required: false }
+          - label: 按鈕
+            name: buttons
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 登入, name: login, widget: string }
+              - { label: 註冊, name: signup, widget: string }
+              - { label: 忘記密碼, name: forgot, widget: string }
+              - { label: 寄重設信, name: send_reset, widget: string }
+              - { label: 回到登入, name: back_to_login, widget: string }
+              - { label: 設定新密碼, name: save_password, widget: string }
+              - { label: 顯示密碼, name: show_password, widget: string }
+              - { label: 隱藏密碼, name: hide_password, widget: string }
+          - label: 忘記密碼畫面
+            name: forgot
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 標題, name: title, widget: string }
+              - { label: 說明, name: text, widget: string }
+          - label: 設定新密碼畫面
+            name: reset
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 標題, name: title, widget: string }
+              - { label: 說明, name: text, widget: string }
+          - label: 提示訊息
+            name: messages
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 處理中, name: working, widget: string }
+              - { label: 註冊完成（請收確認信）, name: signup_done, widget: text }
+              - { label: 重設信已寄出, name: reset_sent, widget: string }
+              - { label: 新密碼已設定, name: password_saved, widget: string }
+              - { label: 沒選海, name: need_goals, widget: string }
+              - { label: 選太多海, name: too_many_goals, widget: string }
+              - { label: 沒勾同意, name: need_agree, widget: string }
+              - { label: 帳密錯誤, name: bad_login, widget: string }
+              - { label: 還沒確認信箱, name: not_confirmed, widget: string }
+              - { label: Email 已註冊, name: email_taken, widget: string }
+              - { label: 密碼太短, name: weak_password, widget: string }
+              - { label: 操作太頻繁, name: rate_limit, widget: string }
+              - { label: 連線問題, name: network, widget: string }
+              - { label: 其他錯誤, name: generic, widget: string }
+          - { label: 下方小字, name: note, widget: text }
+
+      - name: member
+        label: 航海護照・我的航海圖（登入後）
+        file: src/_data/pages/member.json
+        fields:
+          - label: 搜尋結果顯示
+            name: seo
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 頁面標題, name: title, widget: string }
+          - label: 歡迎區
+            name: head
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 英文小標, name: en, widget: string }
+              - { label: 歡迎詞（前）, name: hello, widget: string }
+              - { label: 歡迎詞（後）, name: hello_after, widget: string }
+          - label: 會員卡
+            name: card
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 學員編號, name: member_no, widget: string }
+              - { label: 目前等級, name: level, widget: string }
+              - { label: 已蓋章, name: stamps, widget: string }
+              - { label: 章的單位, name: stamps_unit, widget: string }
+              - { label: 首航海域, name: first_sea, widget: string }
+              - { label: 學習目標標題, name: goals, widget: string }
+              - { label: 出航宣言欄位, name: pledge, widget: string }
+              - { label: 沒寫宣言時, name: pledge_empty, widget: string }
+              - { label: 生日月份欄位, name: birth_month, widget: string }
+              - { label: 月份單位, name: birth_month_unit, widget: string }
+          - label: 出發區
+            name: start
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 標題, name: title, widget: string }
+              - { label: 按鈕, name: button, widget: string }
+          - { label: 護照說明, name: passport_note, widget: text }
+          - label: 按鈕
+            name: buttons
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 編輯資料, name: edit, widget: string }
+              - { label: 儲存, name: save, widget: string }
+              - { label: 取消, name: cancel, widget: string }
+              - { label: 登出, name: logout, widget: string }
+          - label: 提示訊息
+            name: messages
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 已儲存, name: saved, widget: string }
+              - { label: 讀取中, name: loading, widget: string }
+              - { label: 找不到會員資料, name: no_profile, widget: text }
+              - { label: 沒選海, name: need_goals, widget: string }
+              - { label: 儲存失敗, name: save_failed, widget: string }
 
       - name: layout
         label: 頁首選單與頁尾
@@ -483,6 +617,7 @@ collections:
               - { label: 關於我們, name: about, widget: string }
               - { label: 合作夥伴, name: partners, widget: string }
               - { label: 登入按鈕, name: login, widget: string }
+              - { label: 登入後的按鈕, name: member, widget: string }
           - label: 頁尾
             name: footer
             widget: object
@@ -511,6 +646,17 @@ collections:
           - { label: 插畫對話框, name: bubble, widget: string }
           - { label: 回首頁按鈕, name: home_button, widget: string }
           - { label: 看文章按鈕, name: articles_button, widget: string }
+
+      - name: privacy
+        label: 隱私權政策
+        file: src/privacy.md
+        fields:
+          - { label: layout, name: layout, widget: hidden, default: doc.njk }
+          - { label: permalink, name: permalink, widget: hidden, default: /privacy/ }
+          - { label: 標題, name: title, widget: string }
+          - { label: 搜尋結果說明, name: excerpt, widget: string }
+          - { label: 最後更新日期, name: updated, widget: string, hint: 例如 2026-12-01，改了內容記得一起改 }
+          - { label: 內容, name: body, widget: markdown }
 
   # ================= 6. 名單與基本資料 =================
   - name: lists

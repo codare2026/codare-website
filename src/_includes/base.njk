@@ -5,6 +5,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- if noindex %}<meta name="robots" content="noindex">{% endif %}
   <meta name="google-site-verification" content="hYTPUD63la46O1zVJiWWDRsx_L-kBvseBzXdy8AnPdg">
   {#- Home uses its SEO title as written; other pages get "｜口袋營養獅" appended -#}
   <title>{% if page.url == "/" %}{{ pages.home.seo.title or site.name }}{% else %}{{ pageTitle }}｜{{ site.name }}{% endif %}</title>
@@ -53,7 +54,9 @@
       <a class="brand" href="/" aria-label="{{ site.name }} 首頁">
         <img src="/assets/img/logo.png" alt="{{ site.name }} Co-Dare" width="900" height="421">
       </a>
-      <a class="nav-login" href="/login/"{% if page.url == "/login/" %} aria-current="page"{% endif %}>{{ pages.layout.nav.login }}</a>
+      <a class="nav-login" data-nav-login href="/login/"{% if page.url == "/login/" %} aria-current="page"{% endif %}>{{ pages.layout.nav.login }}</a>
+      {#- Signed in (Supabase keeps the session in localStorage): the button becomes 我的航海圖 -#}
+      <script>try{if(localStorage.getItem("sb-{{ supabase.url | replace('https://','') | replace('.supabase.co','') }}-auth-token")){var a=document.querySelector("[data-nav-login]");a.href="/member/";a.textContent={{ pages.layout.nav.member | scriptJson | safe }};}}catch(e){}</script>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="menu-icon" aria-hidden="true"></span><span class="sr-only">選單</span>
       </button>
@@ -117,7 +120,7 @@
         </div>
       </div>
       <p class="footer-note">{{ pages.article.disclaimer }}</p>
-      <p class="footer-copy">© {{ year }} {{ site.name }} Co-Dare</p>
+      <p class="footer-copy">© {{ year }} {{ site.name }} Co-Dare・<a href="/privacy/">隱私權政策</a></p>
     </div>
   </footer>
 

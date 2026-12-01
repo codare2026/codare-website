@@ -5,16 +5,99 @@ eleventyComputed:
   title: "{{ pages.login.seo.title }}"
   excerpt: "{{ pages.login.seo.description }}"
 ---
-{#- Placeholder until the member system (phase 2) is built -#}
+{#- 航海護照：登入／註冊／忘記密碼／設定新密碼。帳號用 Supabase Auth，見 assets/js/member.js -#}
 {%- import "macros.njk" as ui -%}
 {%- set L = pages.login -%}
-<section class="page-head">
+<section class="page-head auth-head">
   <div class="container narrow center">
     {{ ui.heading(L.head.en, L.head.title, L.head.sub) }}
-    <div class="empty reveal">
-      {{ ui.buddy("/assets/img/member4.png", L.bubble, "left") }}
-    </div>
-    <p class="about-lead reveal">{{ L.text }}</p>
-    <p class="btn-row center-row reveal"><a class="btn btn-primary" href="{{ site.line_url }}" target="_blank" rel="noopener">{{ L.line_button }} <span class="arrow" aria-hidden="true">›</span></a></p>
   </div>
 </section>
+
+<section class="section section-tight">
+  <div class="container auth-wrap" data-auth data-show="{{ L.buttons.show_password }}" data-hide="{{ L.buttons.hide_password }}">
+    <script type="application/json" data-auth-messages>{{ L.messages | scriptJson | safe }}</script>
+
+    <div class="auth-card">
+      <div class="auth-tabs" role="tablist" data-auth-tabs>
+        <button type="button" role="tab" class="auth-tab is-on" data-tab="login" aria-selected="true">{{ L.tabs.login }}</button>
+        <button type="button" role="tab" class="auth-tab" data-tab="signup" aria-selected="false">{{ L.tabs.signup }}</button>
+      </div>
+
+      <p class="auth-msg" data-auth-msg role="status" hidden></p>
+
+      {#- 登入 -#}
+      <form class="auth-form" data-view="login" novalidate>
+        <label class="auth-field"><span>{{ L.fields.email }}</span>
+          <input type="email" name="email" autocomplete="email" placeholder="{{ L.fields.email_placeholder }}" required></label>
+        <label class="auth-field"><span>{{ L.fields.password }}</span>
+          <span class="auth-pw"><input type="password" name="password" autocomplete="current-password" required minlength="8"><button type="button" class="auth-pw-toggle" data-pw-toggle>{{ L.buttons.show_password }}</button></span></label>
+        <button class="btn btn-primary btn-block" type="submit">{{ L.buttons.login }}</button>
+        <button class="auth-link" type="button" data-go="forgot">{{ L.buttons.forgot }}</button>
+      </form>
+
+      {#- 註冊 -#}
+      <form class="auth-form" data-view="signup" novalidate hidden>
+        <label class="auth-field"><span>{{ L.fields.email }}</span>
+          <input type="email" name="email" autocomplete="email" placeholder="{{ L.fields.email_placeholder }}" required></label>
+        <label class="auth-field"><span>{{ L.fields.password }} <small>{{ L.fields.password_hint }}</small></span>
+          <span class="auth-pw"><input type="password" name="password" autocomplete="new-password" required minlength="8"><button type="button" class="auth-pw-toggle" data-pw-toggle>{{ L.buttons.show_password }}</button></span></label>
+        <label class="auth-field"><span>{{ L.fields.nickname }} <small>{{ L.fields.nickname_hint }}</small></span>
+          <input type="text" name="nickname" maxlength="20" placeholder="{{ L.fields.nickname_placeholder }}" required></label>
+
+        <fieldset class="auth-field auth-goals" data-goals>
+          <legend>{{ L.fields.goals }} <small>{{ L.fields.goals_hint }}</small></legend>
+          <div class="goal-grid">
+            {%- for t in topics.topics %}{% set o = oceanmap.oceans[t.slug] %}
+            <label class="goal" style="--c: {{ o.color }}; --d: {{ o.deep }};">
+              <input type="checkbox" name="goals" value="{{ t.slug }}">
+              <span class="goal-icon" aria-hidden="true">{% include "ocean-icon.njk" %}</span>
+              <span class="goal-text"><b>{{ t.ocean }}</b><small>{{ t.name }}</small></span>
+            </label>
+            {%- endfor %}
+          </div>
+        </fieldset>
+
+        <label class="auth-field"><span>{{ L.fields.pledge }}</span>
+          <input type="text" name="pledge" maxlength="60" placeholder="{{ L.fields.pledge_placeholder }}"></label>
+        <label class="auth-field"><span>{{ L.fields.birth_month }}</span>
+          <select name="birth_month">
+            <option value="">{{ L.fields.birth_month_none }}</option>
+            {%- for m in range(1, 13) %}<option value="{{ m }}">{{ m }} 月</option>{% endfor %}
+          </select></label>
+
+        <label class="auth-agree"><input type="checkbox" name="agree" required>
+          <span>{{ L.fields.agree_before }}<a href="/privacy/" target="_blank" rel="noopener">{{ L.fields.agree_link }}</a>{{ L.fields.agree_after }}</span></label>
+        <button class="btn btn-primary btn-block" type="submit">{{ L.buttons.signup }}</button>
+      </form>
+
+      {#- 忘記密碼 -#}
+      <form class="auth-form" data-view="forgot" novalidate hidden>
+        <h2 class="auth-title">{{ L.forgot.title }}</h2>
+        <p class="auth-text">{{ L.forgot.text }}</p>
+        <label class="auth-field"><span>{{ L.fields.email }}</span>
+          <input type="email" name="email" autocomplete="email" placeholder="{{ L.fields.email_placeholder }}" required></label>
+        <button class="btn btn-primary btn-block" type="submit">{{ L.buttons.send_reset }}</button>
+        <button class="auth-link" type="button" data-go="login">{{ L.buttons.back_to_login }}</button>
+      </form>
+
+      {#- 從重設密碼信回來 -#}
+      <form class="auth-form" data-view="reset" novalidate hidden>
+        <h2 class="auth-title">{{ L.reset.title }}</h2>
+        <p class="auth-text">{{ L.reset.text }}</p>
+        <label class="auth-field"><span>{{ L.fields.password_new }} <small>{{ L.fields.password_hint }}</small></span>
+          <span class="auth-pw"><input type="password" name="password" autocomplete="new-password" required minlength="8"><button type="button" class="auth-pw-toggle" data-pw-toggle>{{ L.buttons.show_password }}</button></span></label>
+        <button class="btn btn-primary btn-block" type="submit">{{ L.buttons.save_password }}</button>
+      </form>
+    </div>
+
+    <aside class="auth-side">
+      <div class="auth-side-pp">{% include "passport.njk" %}</div>
+      <p class="auth-note">{{ L.note }}</p>
+    </aside>
+  </div>
+</section>
+
+{% include "supabase.njk" %}
+<script src="/assets/js/passport.js" defer></script>
+<script src="/assets/js/member.js" defer></script>

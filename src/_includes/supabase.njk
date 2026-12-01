@@ -1,0 +1,4 @@
+{#- Supabase client for the member pages. The key is the public (anon) key; members' rows are
+    protected by Row Level Security (supabase/01-members.sql). -#}
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" defer></script>
+<script type="application/json" data-supabase>{{ { url: supabase.url, key: supabase.anon_key } | scriptJson | safe }}</script>

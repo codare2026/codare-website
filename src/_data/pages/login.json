@@ -1,14 +1,69 @@
 {
   "seo": {
-    "title": "登入",
+    "title": "登入／註冊航海護照",
     "description": "口袋營養獅航海護照：讀文章、答題目、蓋章升級，記錄你的每一段營養學習航程。"
   },
   "head": {
     "en": "SAILING PASSPORT",
-    "title": "航海護照即將開航",
-    "sub": "會員功能正在打造中"
+    "title": "開通航海護照",
+    "sub": "讀文章、答題目、蓋章升級，一起征服五大洋！"
   },
-  "text": "讀完文章、答完題目就能在航海護照蓋章，章越多，等級越高，還有官方 LINE 專屬禮物。\n會員功能開放時，會在官方 LINE 和 IG 第一時間通知大家。",
-  "bubble": "船快造好了，等我一下！",
-  "line_button": "加入官方 LINE，開航時通知我"
+  "tabs": {
+    "login": "登入",
+    "signup": "註冊"
+  },
+  "fields": {
+    "email": "Email",
+    "email_placeholder": "you@example.com",
+    "password": "密碼",
+    "password_hint": "至少 8 個字元",
+    "password_new": "新密碼",
+    "nickname": "暱稱",
+    "nickname_hint": "會顯示在護照上，最多 20 個字",
+    "nickname_placeholder": "小海獅",
+    "goals": "想先航向哪幾片海？",
+    "goals_hint": "選 1～3 個，小船會從這裡出發",
+    "pledge": "出航宣言（選填）",
+    "pledge_placeholder": "我想學會外食也能吃得均衡！",
+    "birth_month": "生日月份（選填）",
+    "birth_month_none": "不填",
+    "agree_before": "我已閱讀並同意",
+    "agree_link": "隱私權政策",
+    "agree_after": ""
+  },
+  "buttons": {
+    "login": "登入",
+    "signup": "開通航海護照",
+    "forgot": "忘記密碼？",
+    "send_reset": "寄送重設密碼信",
+    "back_to_login": "回到登入",
+    "save_password": "設定新密碼",
+    "show_password": "顯示",
+    "hide_password": "隱藏"
+  },
+  "forgot": {
+    "title": "重設密碼",
+    "text": "輸入註冊時的 Email，我們會寄一封重設密碼的信給你。"
+  },
+  "reset": {
+    "title": "設定新密碼",
+    "text": "輸入新的密碼，之後就用它登入。"
+  },
+  "messages": {
+    "working": "處理中…",
+    "signup_done": "差一步！我們寄了一封確認信到你的 Email，點信裡的連結就完成開通。沒收到的話，看看垃圾郵件匣。",
+    "reset_sent": "重設密碼信已寄出，請到信箱收信。",
+    "password_saved": "新密碼設定好了！正在帶你回航海圖…",
+    "need_goals": "請選 1～3 片海",
+    "too_many_goals": "最多選 3 片海喔",
+    "need_agree": "請先勾選同意隱私權政策",
+    "bad_login": "Email 或密碼不正確",
+    "not_confirmed": "這個 Email 還沒完成確認，請先到信箱點確認信的連結。",
+    "email_taken": "這個 Email 已經註冊過了，直接登入就好。",
+    "weak_password": "密碼至少要 8 個字元",
+    "rate_limit": "操作太頻繁了，請稍等幾分鐘再試。",
+    "network": "連線不太穩，請稍後再試一次。",
+    "generic": "出了點問題，請稍後再試。"
+  },
+  "note": "官網會員和陪跑學員是分開的：在這裡註冊不會開通陪跑，陪跑學員請用原本的學員帳號。"
 }

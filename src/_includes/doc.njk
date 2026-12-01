@@ -1,0 +1,15 @@
+---
+layout: base.njk
+---
+{#- Plain text pages (隱私權政策 etc.) -#}
+<section class="page-head doc-head">
+  <div class="container narrow">
+    <h1 class="doc-title">{{ title }}</h1>
+    {% if updated %}<p class="doc-updated">最後更新：{{ updated }}</p>{% endif %}
+  </div>
+</section>
+<section class="section section-tight">
+  <div class="container narrow">
+    <div class="prose">{{ content | safe }}</div>
+  </div>
+</section>

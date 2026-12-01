@@ -1,0 +1,102 @@
+---
+layout: base.njk
+permalink: /member/
+eleventyExcludeFromCollections: true
+eleventyComputed:
+  title: "{{ pages.member.seo.title }}"
+  excerpt: "{{ pages.member.seo.title }}"
+noindex: true
+---
+{#- 我的航海圖（登入後）。資料由 assets/js/member.js 從 Supabase 讀進來 -#}
+{%- set M = pages.member -%}
+{%- set levels = ["港邊見習生", "初次啟航者", "港灣巡航者", "近海探索者", "外海冒險者", "跨海航行者", "遠洋探險家", "大洋領航家", "極地遠征家", "環洋航行家"] -%}
+<section class="section member" data-member>
+  <script type="application/json" data-member-oceans>{
+    {%- for t in topics.topics %}"{{ t.slug }}": {{ (t.ocean + "｜" + t.name) | scriptJson | safe }}{% if not loop.last %}, {% endif %}{% endfor -%}
+  }</script>
+  <script type="application/json" data-member-text>{{ M | scriptJson | safe }}</script>
+  <div class="container">
+    <p class="member-loading" data-member-loading>{{ M.messages.loading }}</p>
+
+    <div class="member-body" data-member-body hidden>
+      <div class="member-hello">
+        <p class="eyebrow">{{ M.head.en }}</p>
+        <h1>{{ M.head.hello }}<span data-f="nickname"></span>{{ M.head.hello_after }}</h1>
+      </div>
+
+      <div class="member-grid">
+        <div class="member-card">
+          <div class="member-card-top">
+            <img src="/assets/img/member1.png" alt="" width="72" height="72">
+            <div>
+              <small>{{ M.card.member_no }}</small>
+              <b class="member-no" data-f="member_no"></b>
+            </div>
+          </div>
+          <dl class="member-stats">
+            <div><dt>{{ M.card.level }}</dt><dd>{{ levels[0] }}</dd></div>
+            <div><dt>{{ M.card.stamps }}</dt><dd>0 {{ M.card.stamps_unit }}</dd></div>
+          </dl>
+
+          <dl class="member-info" data-member-view>
+            <div><dt>{{ M.card.first_sea }}</dt><dd data-f="first_sea"></dd></div>
+            <div><dt>{{ M.card.goals }}</dt><dd data-f="goals"></dd></div>
+            <div><dt>{{ M.card.pledge }}</dt><dd data-f="pledge"></dd></div>
+            <div><dt>{{ M.card.birth_month }}</dt><dd data-f="birth_month"></dd></div>
+          </dl>
+
+          <form class="member-edit" data-member-edit hidden novalidate>
+            <label class="auth-field"><span>{{ pages.login.fields.nickname }}</span>
+              <input type="text" name="nickname" maxlength="20" required></label>
+            <fieldset class="auth-field auth-goals">
+              <legend>{{ pages.login.fields.goals }} <small>{{ pages.login.fields.goals_hint }}</small></legend>
+              <div class="goal-grid goal-grid-small">
+                {%- for t in topics.topics %}{% set o = oceanmap.oceans[t.slug] %}
+                <label class="goal" style="--c: {{ o.color }}; --d: {{ o.deep }};">
+                  <input type="checkbox" name="goals" value="{{ t.slug }}">
+                  <span class="goal-icon" aria-hidden="true">{% include "ocean-icon.njk" %}</span>
+                  <span class="goal-text"><b>{{ t.ocean }}</b><small>{{ t.name }}</small></span>
+                </label>
+                {%- endfor %}
+              </div>
+            </fieldset>
+            <label class="auth-field"><span>{{ pages.login.fields.pledge }}</span>
+              <input type="text" name="pledge" maxlength="60" placeholder="{{ pages.login.fields.pledge_placeholder }}"></label>
+            <label class="auth-field"><span>{{ pages.login.fields.birth_month }}</span>
+              <select name="birth_month">
+                <option value="">{{ pages.login.fields.birth_month_none }}</option>
+                {%- for m in range(1, 13) %}<option value="{{ m }}">{{ m }} 月</option>{% endfor %}
+              </select></label>
+            <p class="auth-msg" data-edit-msg role="status" hidden></p>
+            <div class="btn-row">
+              <button class="btn btn-primary" type="submit">{{ M.buttons.save }}</button>
+              <button class="btn btn-soft" type="button" data-edit-cancel>{{ M.buttons.cancel }}</button>
+            </div>
+          </form>
+
+          <div class="btn-row member-actions" data-member-actions>
+            <button class="btn btn-soft" type="button" data-edit-open>{{ M.buttons.edit }}</button>
+            <button class="auth-link" type="button" data-logout>{{ M.buttons.logout }}</button>
+          </div>
+        </div>
+
+        <div class="member-start">
+          <h2>{{ M.start.title }}</h2>
+          <div class="member-start-list">
+            {%- for t in topics.topics %}{% set o = oceanmap.oceans[t.slug] %}
+            <a class="member-sea" href="/topics/{{ t.slug }}/" data-sea="{{ t.slug }}" style="--c: {{ o.color }}; --d: {{ o.deep }};" hidden>
+              <span class="goal-icon" aria-hidden="true">{% include "ocean-icon.njk" %}</span>
+              <span class="goal-text"><b>{{ t.ocean }}</b><small>{{ t.name }}</small></span>
+              <span class="member-sea-go">{{ M.start.button }} ›</span>
+            </a>
+            {%- endfor %}
+          </div>
+          <p class="member-note">{{ M.passport_note }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include "supabase.njk" %}
+<script src="/assets/js/member.js" defer></script>

@@ -1,0 +1,5 @@
+{
+  "_note": "Public (anon) key: safe to publish. Members' data is protected by Row Level Security, see supabase/01-members.sql.",
+  "url": "https://iqfnbwyjehwdbxptquyr.supabase.co",
+  "anon_key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlxZm5id3lqZWh3ZGJ4cHRxdXlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY3ODU5MjcsImV4cCI6MjA5MjM2MTkyN30.F5XSv6TKkJfek8bLmYsgvYgD7cnLGLirpNwC7SqbNDY"
+}
