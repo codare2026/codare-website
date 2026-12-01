@@ -28,6 +28,29 @@ references:
       The American Journal of Clinical Nutrition, 104(2), 324–333.
       DOI：10.3945/ajcn.116.133561
   - title: 衛生福利部國民健康署。 全穀及未精製雜糧有哪些？如何煮得好吃又健康？營養師教關鍵 3 技巧。
+questions:
+  - type: tf
+    question: "減重時，把白飯、麵條全部戒掉，一定會瘦得比較快。"
+    answer: 2
+    explanation: "研究顯示，低碳飲食和碳水比例均衡的減重飲食，長期減重效果差異可能很小。重點是份量、配菜和能不能長期維持，不是把碳水全部刪掉。"
+  - type: single
+    question: "下列哪一項「不含」碳水化合物？"
+    options:
+      - "牛奶"
+      - "水果"
+      - "地瓜"
+      - "以上都含有碳水"
+    answer: 4
+    explanation: "碳水不只在飯、麵、麵包裡。牛奶有乳糖、水果有天然糖分和纖維、地瓜有澱粉，「不吃飯」不等於沒有吃碳水。"
+  - type: single
+    question: "國民健康署建議，每天的主食至少多少比例選擇全穀及未精製雜糧？"
+    options:
+      - "十分之一"
+      - "三分之一"
+      - "一半"
+      - "全部"
+    answer: 2
+    explanation: "至少三分之一。不習慣的話，可以先用糙米：白米＝1：2 混煮，慢慢調整。"
 featured: true
 updated: 2026-10-12
 url_slug: smart-carb-choice
