@@ -39,7 +39,8 @@
     "back_to_login": "回到登入",
     "save_password": "設定新密碼",
     "show_password": "顯示",
-    "hide_password": "隱藏"
+    "hide_password": "隱藏",
+    "resend": "重寄確認信"
   },
   "forgot": {
     "title": "重設密碼",
@@ -58,12 +59,15 @@
     "too_many_goals": "最多選 3 片海喔",
     "need_agree": "請先勾選同意隱私權政策",
     "bad_login": "Email 或密碼不正確",
-    "not_confirmed": "這個 Email 還沒完成確認，請先到信箱點確認信的連結。",
+    "not_confirmed": "這個 Email 還沒完成確認。請到信箱點確認信的連結，或在下面重寄一封。",
     "email_taken": "這個 Email 已經註冊過了，直接登入就好。",
     "weak_password": "密碼至少要 8 個字元",
     "rate_limit": "操作太頻繁了，請稍等幾分鐘再試。",
     "network": "連線不太穩，請稍後再試一次。",
-    "generic": "出了點問題，請稍後再試。"
+    "generic": "出了點問題，請稍後再試。",
+    "resent": "確認信重新寄出了！請到信箱點最新那一封的連結。",
+    "link_expired": "這個確認連結已經失效（可能過期或用過了）。輸入 Email 重寄一封新的確認信吧。",
+    "link_error": "確認連結沒有成功。輸入 Email 重寄一封新的確認信，或直接試著登入。"
   },
   "note": "官網會員和陪跑學員是分開的：在這裡註冊不會開通陪跑，陪跑學員請用原本的學員帳號。"
 }

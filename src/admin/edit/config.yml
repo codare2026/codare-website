@@ -520,6 +520,7 @@ collections:
               - { label: 設定新密碼, name: save_password, widget: string }
               - { label: 顯示密碼, name: show_password, widget: string }
               - { label: 隱藏密碼, name: hide_password, widget: string }
+              - { label: 重寄確認信, name: resend, widget: string }
           - label: 忘記密碼畫面
             name: forgot
             widget: object
@@ -553,6 +554,9 @@ collections:
               - { label: 操作太頻繁, name: rate_limit, widget: string }
               - { label: 連線問題, name: network, widget: string }
               - { label: 其他錯誤, name: generic, widget: string }
+              - { label: 確認信已重寄, name: resent, widget: string }
+              - { label: 確認連結過期, name: link_expired, widget: string }
+              - { label: 確認連結失敗, name: link_error, widget: string }
           - { label: 下方小字, name: note, widget: text }
 
       - name: member

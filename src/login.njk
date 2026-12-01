@@ -25,6 +25,10 @@ eleventyComputed:
       </div>
 
       <p class="auth-msg" data-auth-msg role="status" hidden></p>
+      <div class="auth-resend" data-resend hidden>
+        <input type="email" autocomplete="email" placeholder="{{ L.fields.email_placeholder }}" aria-label="{{ L.fields.email }}">
+        <button class="btn btn-soft" type="button">{{ L.buttons.resend }}</button>
+      </div>
 
       {#- 登入 -#}
       <form class="auth-form" data-view="login" novalidate>

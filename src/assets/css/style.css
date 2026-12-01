@@ -1035,3 +1035,8 @@ a.topbar-inner:hover .topbar-cta .arrow { transform: translateX(4px); }
 @keyframes online-pulse { 70% { box-shadow: 0 0 0 7px rgba(60, 194, 122, 0); } 100% { box-shadow: 0 0 0 0 rgba(60, 194, 122, 0); } }
 @media (max-width: 640px) { .online-now .online-label { display: none; } .header-inner { gap: 12px; } }
 @media (prefers-reduced-motion: reduce) { .online-now i { animation: none; } }
+
+.auth-resend { display: flex; gap: 8px; margin: -4px 0 16px; }
+.auth-resend[hidden] { display: none; }
+.auth-resend input { flex: 1; min-width: 0; font: inherit; font-size: 15px; border: 2px solid #D9E4E1; border-radius: 14px; padding: 9px 12px; }
+.auth-resend .btn { white-space: nowrap; padding-inline: 16px; }

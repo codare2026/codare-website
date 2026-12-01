@@ -4,6 +4,10 @@
   const cfgEl = document.querySelector("[data-supabase]");
   if (!cfgEl || !window.supabase) return;
   const cfg = JSON.parse(cfgEl.textContent);
+  // An email link that failed (expired, already used…) comes back as #error=…&error_code=…
+  const hashInfo = new URLSearchParams(location.hash.slice(1));
+  const linkError = hashInfo.get("error_code") || hashInfo.get("error");
+  if (linkError && location.pathname.startsWith("/member/")) { location.replace("/login/" + location.hash); return; }
   const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, detectSessionInUrl: true } });
   const json = (sel) => { const el = document.querySelector(sel); return el ? JSON.parse(el.textContent) : {}; };
 
@@ -45,6 +49,22 @@
     }));
     if (location.hash === "#signup") show("signup");
 
+    // Resend the confirmation email (shown with "not confirmed" and broken-link messages)
+    const resendRow = auth.querySelector("[data-resend]");
+    const offerResend = (email) => {
+      resendRow.hidden = false;
+      const input = resendRow.querySelector("input");
+      if (email) input.value = email;
+    };
+    resendRow.querySelector("button").addEventListener("click", async () => {
+      const email = resendRow.querySelector("input").value.trim();
+      if (!email) return;
+      const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: location.origin + "/member/" } });
+      if (error) return say(errorText(error), "error");
+      resendRow.hidden = true;
+      say(T.resent, "ok");
+    });
+
     // Up to three goals
     const goalBoxes = [...auth.querySelectorAll('[data-goals] input[name="goals"]')];
     goalBoxes.forEach((box) => box.addEventListener("change", () => {
@@ -82,6 +102,11 @@
 
     handle("login", async (form, f) => {
       const { error } = await sb.auth.signInWithPassword({ email: f.get("email").trim(), password: f.get("password") });
+      if (error && String(error.message).toLowerCase().includes("not confirmed")) {
+        say(T.not_confirmed, "error");
+        offerResend(f.get("email").trim());
+        return;
+      }
       if (error) throw error;
       location.href = "/member/";
     });
@@ -127,6 +152,13 @@
       say(T.password_saved, "ok");
       setTimeout(() => { location.href = "/member/"; }, 1200);
     });
+
+    if (linkError) {
+      show("login");
+      say(linkError === "otp_expired" ? T.link_expired : T.link_error, "error");
+      offerResend("");
+      history.replaceState(null, "", location.pathname);
+    }
 
     sb.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") { recovering = true; show("reset"); }
