@@ -4,33 +4,38 @@
     "description": "口袋營養獅由一群碩士級營養師組成，分享實用、好懂的營養知識，陪你找回屬於自己的健康節奏。"
   },
   "hero": {
-    "label": "本期精選",
-    "button": "閱讀全文",
-    "bubble": "每天都要好好吃飯喔！"
+    "title": "每一口，都是一段航程",
+    "sub": "跟著四位營養師航向五大洋，一港一港，把營養知識收進口袋。",
+    "explore": "開始探索",
+    "passport": "開通航海護照",
+    "hint": "點一片海，出發！"
+  },
+  "oceans": {
+    "en": "FIVE OCEANS",
+    "title": "探索五大洋",
+    "sub": "每一片海，都是一個營養主題",
+    "count_unit": "個港口",
+    "building": "港口建設中",
+    "building_bubble": "這片海的港口快蓋好了！"
+  },
+  "passport": {
+    "en": "SAILING PASSPORT",
+    "title": "你的航海護照",
+    "sub": "讀完、答完，就蓋一個章",
+    "text": "每篇文章、每支影片都是一個港口。答完港口的小測驗，就能在護照上蓋章；章越多，等級越高，從「港邊見習生」一路升到「環洋航行家」，還能兌換官方 LINE 專屬禮物。",
+    "soon": "即將開航",
+    "button": "了解航海護照"
   },
   "latest": {
-    "en": "NEW ARTICLES",
-    "title": "最新文章",
+    "en": "NEW PORTS",
+    "title": "最新靠港",
     "sub": "營養師寫給你的日常小知識",
     "button": "看全部文章"
   },
-  "topics": {
-    "en": "TOPICS",
-    "title": "閱讀主題",
-    "sub": "都從日常出發",
-    "count_unit": "篇文章"
-  },
-  "events": {
-    "en": "EVENTS",
-    "title": "活動花絮",
-    "sub": "講座與活動的紀錄",
-    "button": "看全部花絮"
-  },
-  "runwith": {
-    "en": "RUN WITH YOU",
-    "title": "健康陪跑計畫",
-    "button": "了解健康陪跑計畫",
-    "line_button": "加入官方 LINE",
-    "bubble": "有我陪你喔！"
+  "crew": {
+    "en": "OUR CREW",
+    "title": "船員們",
+    "sub": "四位營養師，陪你一起出航",
+    "button": "認識船員們"
   }
 }

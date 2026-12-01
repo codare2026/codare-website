@@ -9,14 +9,18 @@ eleventyComputed:
 <section class="page-head">
   <div class="container">
     {{ ui.heading(pages.articles.head.en, pages.articles.head.title, pages.articles.head.sub) }}
-    <nav class="chips reveal" aria-label="閱讀主題">
-      <a class="chip" href="/articles/" aria-current="page">{{ pages.articles.all_chip }}</a>
-      {%- for t in topics.topics %}<a class="chip" href="/topics/{{ t.slug }}/">{{ t.name }}</a>{% endfor %}
-    </nav>
+  </div>
+  <div class="container container-wide reveal">
+    <p class="seamap-hint">{{ pages.home.hero.hint }}</p>
+    {% include "seamap.njk" %}
   </div>
 </section>
 <section class="section section-tight">
   <div class="container">
+    <nav class="chips reveal ocean-chips" aria-label="五大洋">
+      <a class="chip" href="/articles/" aria-current="page">{{ pages.articles.all_chip }}</a>
+      {%- for t in topics.topics %}<a class="chip" href="/topics/{{ t.slug }}/">{{ t.ocean }}｜{{ t.name }}</a>{% endfor %}
+    </nav>
     <div class="card-grid">
       {%- for item in collections.articles %}
       {{ ui.articleCard(item, topics.topics, collections.team, site) }}
@@ -24,3 +28,5 @@ eleventyComputed:
     </div>
   </div>
 </section>
+{% include "dock.njk" %}
+<script src="/assets/js/ocean.js" defer></script>

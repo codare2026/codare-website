@@ -6,12 +6,15 @@ layout: base.njk
 {%- set a = collections.team | findBy("id", author) -%}
 {%- set related = (collections.articles | where("topic", topic) | exclude(page.url)) -%}
 {%- if related.length < 2 %}{% set related = collections.articles | exclude(page.url) %}{% endif -%}
+{%- set o = oceanmap.oceans[topic] if t else null -%}
+{%- set next = collections.articles | nextPort(page.url, topic) -%}
+{%- set ytId = youtube | youtubeId -%}
 
 <article class="article">
   <header class="article-head">
     <div class="container narrow">
-      <nav class="crumbs" aria-label="麵包屑"><a href="/">首頁</a><span>›</span><a href="/articles/">文章主題</a>{% if t %}<span>›</span><a href="/topics/{{ t.slug }}/">{{ t.name }}</a>{% endif %}</nav>
-      <p class="article-tags">{% if t %}<span class="tag">{{ t.name }}</span>{% endif %}</p>
+      <nav class="crumbs" aria-label="麵包屑"><a href="/">首頁</a><span>›</span><a href="/articles/">{{ pages.layout.nav.articles }}</a>{% if t %}<span>›</span><a href="/topics/{{ t.slug }}/">{{ t.ocean }}｜{{ t.name }}</a>{% endif %}</nav>
+      {% if t %}<p class="article-port" style="--c: {{ o.color }}; --d: {{ o.deep }};"><span class="article-port-flag" aria-hidden="true">⚓</span>{{ t.ocean }}{{ pages.article.port_prefix }}{{ port_name or title }}</p>{% endif %}
       <h1 class="article-title">{{ title }}</h1>
       <div class="byline">
         {% if a %}<a class="byline-avatar" href="{{ a.url }}"><img src="{{ a.data.avatar }}" alt="{{ a.data.name }}"></a>{% else %}<span class="byline-avatar"><img src="/assets/img/seal.png" alt=""></span>{% endif %}
@@ -30,6 +33,14 @@ layout: base.njk
   </figure>
   {% endif %}
 
+  {% if ytId %}
+  <div class="container narrow article-video reveal">
+    <div class="video-frame">
+      <iframe src="https://www.youtube-nocookie.com/embed/{{ ytId }}" title="{{ title }}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+  </div>
+  {% endif %}
+
   <div class="container narrow prose">
     {{ content | safe }}
 
@@ -40,13 +51,37 @@ layout: base.njk
     </section>
     {% endif %}
 
-    <aside class="invite reveal">
-      <div>
-        <p class="invite-title">{{ pages.article.invite_title }}</p>
-        <p>{{ pages.article.invite_text }}</p>
-      </div>
-      <a class="btn btn-soft" href="/run-with-you/">{{ pages.article.invite_button }} <span class="arrow" aria-hidden="true">›</span></a>
-    </aside>
+    {% if questions and questions.length %}
+    {%- set Q = pages.article.quiz %}
+    <section class="quiz" data-quiz data-done="{{ Q.done }}" data-correct="{{ Q.correct }}" data-wrong="{{ Q.wrong }}">
+      <h2>{{ Q.title }}</h2>
+      <p class="quiz-sub">{{ Q.sub }}</p>
+      <ol class="quiz-list">
+        {%- for q in questions %}
+        {%- set opts = ["對", "錯"] if q.type == "tf" else q.options %}
+        <li class="quiz-q" data-answer="{{ q.answer }}">
+          <p class="quiz-text">{{ q.question }}</p>
+          <div class="quiz-options" role="group" aria-label="第 {{ loop.index }} 題選項">
+            {%- for opt in opts %}
+            <button class="quiz-opt" type="button" data-index="{{ loop.index }}">{{ opt }}</button>
+            {%- endfor %}
+          </div>
+          <p class="quiz-result" aria-live="polite" hidden></p>
+          {% if q.explanation %}<p class="quiz-explain" hidden>{{ q.explanation }}</p>{% endif %}
+        </li>
+        {%- endfor %}
+      </ol>
+      <p class="quiz-done" hidden></p>
+    </section>
+    {% endif %}
+
+    {% if next %}
+    <a class="next-port" href="{{ next.url }}">
+      <span class="next-port-label">{{ pages.article.next_port }} ⛵</span>
+      <span class="next-port-name">{{ next | portName }}</span>
+      <span class="next-port-title">{{ next.data.title }}</span>
+    </a>
+    {% endif %}
 
     <p class="disclaimer">{{ pages.article.disclaimer }}</p>
   </div>
@@ -64,3 +99,4 @@ layout: base.njk
   </div>
   {{ ui.wave("#FFFAF2") }}
 </section>
+{% if questions and questions.length %}<script src="/assets/js/quiz.js" defer></script>{% endif %}

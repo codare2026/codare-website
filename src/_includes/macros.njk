@@ -22,7 +22,7 @@
       {% endif %}
     </div>
     <div class="card-body">
-      <p class="card-meta">{% if t %}<span class="tag">{{ t.name }}</span>{% endif %}<time datetime="{{ item.date | dateIso }}">{{ item.date | dateDot }}</time></p>
+      <p class="card-meta">{% if t %}<span class="tag">{{ t.ocean }}｜{{ t.name }}</span>{% endif %}<time datetime="{{ item.date | dateIso }}">{{ item.date | dateDot }}</time></p>
       <h3 class="card-title">{{ item.data.title }}</h3>
       {% if size == "is-large" and item.data.excerpt %}<p class="card-excerpt">{{ item.data.excerpt }}</p>{% endif %}
       <p class="card-author">{% if a %}文／{{ a.data.name }}{% else %}文／{{ site.team_name }}{% endif %}</p>

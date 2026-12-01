@@ -39,13 +39,13 @@ collections:
     sortable_fields: [date, title]
     fields:
       - { label: 標題, name: title, widget: string }
-      - label: 閱讀主題
+      - label: 屬於哪一洋
         name: topic
         widget: relation
         collection: lists
         file: topics
         search_fields: ["topics.*.name"]
-        display_fields: ["topics.*.name"]
+        display_fields: ["topics.*.ocean", "topics.*.name"]
         value_field: "topics.*.slug"
       - label: 作者
         name: author
@@ -63,10 +63,25 @@ collections:
         date_format: "YYYY-MM-DD"
         time_format: "HH:mm"
         hint: "想排程就設成未來的時間：按「發布」後，文章會先藏起來，到這個時間才自動出現在網站上（最晚延遲約 1 小時）。"
+      - { label: 港口名稱, name: port_name, widget: string, required: false, hint: "地圖上的港口大字，建議 2～5 個字，例如「份數港」。留空會用文章標題前 10 個字。" }
       - { label: 摘要, name: excerpt, widget: text, hint: 顯示在文章列表與首頁，約 50 字 }
+      - { label: YouTube 影片, name: youtube, widget: string, required: false, hint: 貼上 YouTube 影片網址，會顯示在文章最上方。只有影片沒有文章也可以，內文寫一兩句介紹就好。 }
       - { label: 封面照片, name: cover, widget: image, required: false, hint: "建議 1600 × 1000 px（橫式 16:10），500KB 以下。文章列表會裁成 16:10；設為首頁精選時，首頁會裁成圓形，重點請放在照片正中央。" }
       - { label: 照片說明（替代文字）, name: cover_alt, widget: string, required: false, hint: 一句話描述照片內容，對 SEO 與視障讀者都有幫助 }
       - { label: 內文, name: body, widget: markdown, hint: "可以直接從 Google 文件複製貼上。內文圖片用工具列「＋ → Image」插入，寬度 1200 px 左右即可，會完整顯示不裁切。" }
+      - label: 靠港小測驗
+        name: questions
+        widget: list
+        required: false
+        label_singular: 題目
+        summary: "{{fields.question}}"
+        hint: 放在文章最後。讀者答完全部題目（不用全對）就完成這個港口；會員功能開放後，答完就能在航海護照蓋章。建議 2～3 題。
+        fields:
+          - { label: 題型, name: type, widget: select, options: [{ label: 單選題, value: single }, { label: 是非題（選項自動是「對／錯」）, value: tf }], default: single }
+          - { label: 題目, name: question, widget: string }
+          - { label: 選項, name: options, widget: list, field: { label: 選項, name: option, widget: string }, required: false, hint: 單選題才需要填，一個選項一行，建議 3～4 個；是非題不用填 }
+          - { label: 正確答案是第幾個, name: answer, widget: number, value_type: int, min: 1, default: 1, hint: "單選題填第幾個選項（1、2、3…）；是非題 1＝對、2＝錯" }
+          - { label: 解說, name: explanation, widget: text, required: false, hint: 作答後顯示，答對答錯都會看到 }
       - label: 參考資料
         name: references
         widget: list
@@ -209,15 +224,39 @@ collections:
             fields: &seo_fields
               - { label: 頁面標題, name: title, widget: string, hint: "顯示在 Google 搜尋結果與瀏覽器分頁，建議 30 字內。首頁會照原樣顯示；其他頁面會自動在後面加上「｜口袋營養獅」。" }
               - { label: 頁面描述, name: description, widget: text, hint: 顯示在 Google 搜尋結果，約 80 字內 }
-          - label: 主視覺（精選文章）
+          - label: 主視覺（海圖）
             name: hero
             widget: object
-            hint: 大標題與摘要會自動用「首頁精選」文章
             fields:
-              - { label: 小標籤, name: label, widget: string, hint: 例如 本期精選 }
+              - { label: 大標語, name: title, widget: string }
+              - { label: 說明, name: sub, widget: text }
+              - { label: 探索按鈕, name: explore, widget: string }
+              - { label: 護照按鈕, name: passport, widget: string }
+              - { label: 地圖上方提示, name: hint, widget: string }
+          - label: 五大洋區
+            name: oceans
+            widget: object
+            collapsed: true
+            hint: 各洋的名稱與說明請到「名單與基本資料 → 五大洋」修改
+            fields:
+              - { label: 英文小標, name: en, widget: string }
+              - { label: 標題, name: title, widget: string }
+              - { label: 副標, name: sub, widget: string, required: false }
+              - { label: 港口數單位, name: count_unit, widget: string, hint: 例如「個港口」→ 顯示成「3 個港口」 }
+              - { label: 還沒有文章時的文字, name: building, widget: string }
+              - { label: 還沒有文章時的插畫對話框, name: building_bubble, widget: string }
+          - label: 航海護照區
+            name: passport
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 英文小標, name: en, widget: string }
+              - { label: 標題, name: title, widget: string }
+              - { label: 副標, name: sub, widget: string }
+              - { label: 說明, name: text, widget: text }
+              - { label: 標籤, name: soon, widget: string, hint: 例如 即將開航 }
               - { label: 按鈕文字, name: button, widget: string }
-              - { label: 插畫對話框, name: bubble, widget: string }
-          - label: 最新文章區
+          - label: 最新靠港區
             name: latest
             widget: object
             collapsed: true
@@ -226,33 +265,7 @@ collections:
               - { label: 標題, name: title, widget: string }
               - { label: 副標, name: sub, widget: string, required: false }
               - { label: 按鈕文字, name: button, widget: string }
-          - label: 閱讀主題區
-            name: topics
-            widget: object
-            collapsed: true
-            hint: 主題名稱與說明請到「名單與基本資料 → 閱讀主題」修改
-            fields:
-              - { label: 英文小標, name: en, widget: string }
-              - { label: 標題, name: title, widget: string }
-              - { label: 副標, name: sub, widget: string, required: false }
-              - { label: 文章數單位, name: count_unit, widget: string, hint: 例如「篇文章」→ 顯示成「3 篇文章」 }
-          - label: 活動花絮區
-            name: events
-            widget: object
-            collapsed: true
-            hint: 有花絮時才會出現
-            fields: *heading_button_fields
-          - label: 健康陪跑計畫區
-            name: runwith
-            widget: object
-            collapsed: true
-            hint: 說明文字會用「健康陪跑計畫」頁的開場文字
-            fields:
-              - { label: 英文小標, name: en, widget: string }
-              - { label: 標題, name: title, widget: string }
-              - { label: 按鈕文字, name: button, widget: string }
-              - { label: LINE 按鈕文字, name: line_button, widget: string }
-              - { label: 插畫對話框, name: bubble, widget: string }
+          - { label: 船員們區, name: crew, widget: object, collapsed: true, fields: *heading_button_fields }
 
       - name: articles
         label: 文章主題頁
@@ -267,18 +280,24 @@ collections:
               - { label: 標題, name: title, widget: string }
               - { label: 副標, name: sub, widget: string, required: false }
           - { label: 「全部」按鈕文字, name: all_chip, widget: string }
-          - { label: 單一主題頁的英文小標, name: topic_en, widget: string }
-          - { label: 主題還沒有文章時的對話框, name: empty_bubble, widget: string }
-          - { label: 主題還沒有文章時的按鈕, name: empty_button, widget: string }
 
       - name: article
         label: 文章內頁（每篇共用）
         file: src/_data/pages/article.json
         fields:
-          - { label: 陪跑邀請標題, name: invite_title, widget: string, hint: 每篇文章結尾的邀請框 }
-          - { label: 陪跑邀請文字, name: invite_text, widget: string }
-          - { label: 陪跑邀請按鈕, name: invite_button, widget: string }
+          - { label: 港口名稱前的符號, name: port_prefix, widget: string, hint: 文章上方顯示成「太平洋・份數港」，這裡是中間的「・」 }
           - { label: 參考資料標題, name: references_title, widget: string }
+          - label: 靠港小測驗
+            name: quiz
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 標題, name: title, widget: string }
+              - { label: 說明, name: sub, widget: string }
+              - { label: 答對時, name: correct, widget: string }
+              - { label: 答錯時（後面會接正確答案）, name: wrong, widget: string }
+              - { label: 全部答完時, name: done, widget: string }
+          - { label: 下一個港口, name: next_port, widget: string }
           - { label: 延伸閱讀區, name: related, widget: object, collapsed: true, fields: *heading_fields }
           - { label: 免責提醒, name: disclaimer, widget: text, hint: 顯示在每篇文章最後，以及全站頁尾 }
 
@@ -419,72 +438,36 @@ collections:
               - { label: 文章區標題（接在名字後面）, name: articles_suffix, widget: string, hint: 例如「的文章」→ 顯示成「海獅營養師的文章」 }
               - { label: 還沒有文章時的文字, name: empty, widget: string }
 
-      - name: events
-        label: 活動花絮頁
-        file: src/_data/pages/events.json
-        fields:
-          - { label: 搜尋結果顯示（SEO）, name: seo, widget: object, collapsed: true, fields: *seo_fields }
-          - { label: 頁面標題區, name: head, widget: object, fields: *heading_fields }
-          - { label: 「全部」按鈕文字, name: all_chip, widget: string }
-          - { label: 還沒有花絮時的對話框, name: empty_bubble, widget: string }
-
       - name: partners
-        label: 合作夥伴頁
+        label: 合作夥伴頁（含靠港紀錄）
         file: src/_data/pages/partners.json
         fields:
           - { label: 搜尋結果顯示（SEO）, name: seo, widget: object, collapsed: true, fields: *seo_fields }
           - { label: 頁面標題區, name: head, widget: object, fields: *heading_fields }
+          - { label: 合作夥伴區標題, name: partners_head, widget: object, collapsed: true, fields: *heading_fields }
           - { label: 還沒有合作夥伴時的文字, name: empty, widget: string, hint: 合作夥伴名單請到「名單與基本資料 → 合作夥伴名單」新增 }
+          - { label: 靠港紀錄區標題, name: events_head, widget: object, collapsed: true, fields: *heading_fields, hint: 活動花絮請到「活動花絮」新增 }
+          - { label: 「全部」按鈕文字, name: all_chip, widget: string }
+          - { label: 還沒有花絮時的對話框, name: events_empty, widget: string }
           - label: 講座合作洽詢框
             name: collab
             widget: object
-            hint: 也會出現在「活動花絮」頁與每篇花絮最後
+            hint: 也會出現在每篇花絮最後
             fields:
               - { label: 標題, name: title, widget: string }
               - { label: 說明, name: text, widget: text }
               - { label: 按鈕文字, name: button, widget: string, hint: 按鈕會連到官方 LINE }
               - { label: 信箱前面的字, name: mail_label, widget: string }
-              - { label: 看活動花絮按鈕, name: events_button, widget: string }
 
-      - name: runwith
-        label: 健康陪跑計畫
-        file: src/_data/pages/runwith.json
+      - name: login
+        label: 登入頁（航海護照即將開航）
+        file: src/_data/pages/login.json
         fields:
           - { label: 搜尋結果顯示（SEO）, name: seo, widget: object, collapsed: true, fields: *seo_fields }
           - { label: 頁面標題區, name: head, widget: object, fields: *heading_fields }
-          - { label: 開場文字, name: lead, widget: text, hint: 想加粗的字可以用 <b>文字</b> 包起來。首頁的陪跑區也會用這段。 }
-          - label: 步驟
-            name: steps
-            widget: list
-            label_singular: 步驟
-            summary: "{{fields.title}}"
-            fields:
-              - { label: 標題, name: title, widget: string }
-              - { label: 說明, name: text, widget: string }
-          - label: 聯絡卡
-            name: contact
-            widget: object
-            hint: LINE、Email、時間、方式請到「名單與基本資料 → 聯絡方式與社群」修改
-            fields:
-              - { label: 標題, name: title, widget: string }
-              - { label: 說明, name: text, widget: string }
-              - { label: 插畫對話框, name: bubble, widget: string }
-              - { label: LINE 按鈕文字, name: line_button, widget: string }
-              - { label: 報名按鈕文字, name: signup_button, widget: string }
-          - label: 常見問題
-            name: faq
-            widget: object
-            fields:
-              - { label: 英文小標, name: en, widget: string }
-              - { label: 標題, name: title, widget: string }
-              - label: 問答
-                name: items
-                widget: list
-                label_singular: 問答
-                summary: "{{fields.q}}"
-                fields:
-                  - { label: 問題, name: q, widget: string }
-                  - { label: 回答, name: a, widget: text }
+          - { label: 說明, name: text, widget: text }
+          - { label: 插畫對話框, name: bubble, widget: string }
+          - { label: LINE 按鈕文字, name: line_button, widget: string }
 
       - name: layout
         label: 頁首選單與頁尾
@@ -497,10 +480,8 @@ collections:
               - { label: 文章主題, name: articles, widget: string }
               - { label: 互動園地, name: tools, widget: string }
               - { label: 關於我們, name: about, widget: string }
-              - { label: 活動花絮, name: events, widget: string }
               - { label: 合作夥伴, name: partners, widget: string }
-              - { label: 健康陪跑計畫, name: runwith, widget: string }
-              - { label: LINE 按鈕, name: line_button, widget: string }
+              - { label: 登入按鈕, name: login, widget: string }
           - label: 頁尾
             name: footer
             widget: object
@@ -508,22 +489,18 @@ collections:
             hint: 頁尾最下方的免責提醒請到「文章內頁（每篇共用）」修改
             fields:
               - { label: 頁尾標語, name: title, widget: string }
-              - { label: 第一欄標題, name: read_head, widget: string, hint: 下面會自動列出前 4 個閱讀主題 }
-              - { label: 第一欄「全部主題」連結, name: read_all, widget: string }
-              - { label: 第一欄「互動園地」連結, name: tools_link, widget: string }
-              - { label: 第二欄標題, name: about_head, widget: string }
+              - { label: 第一欄標題, name: oceans_head, widget: string, hint: 下面會自動列出五大洋 }
+              - { label: 全部文章連結, name: all_articles, widget: string }
+              - { label: 第二欄標題, name: explore_head, widget: string }
+              - { label: 互動園地連結, name: tools_link, widget: string }
               - { label: 關於我們連結, name: about_link, widget: string }
               - { label: 營養師團隊連結, name: team_link, widget: string }
-              - { label: 活動花絮連結, name: events_link, widget: string }
               - { label: 合作夥伴連結, name: partners_link, widget: string }
+              - { label: 靠港紀錄連結, name: events_link, widget: string }
               - { label: 講座合作連結, name: collab_link, widget: string }
-              - { label: 第三欄標題, name: runwith_head, widget: string }
-              - { label: 計畫介紹連結, name: runwith_link, widget: string }
-              - { label: 常見問題連結, name: faq_link, widget: string }
-              - { label: 線上報名連結, name: signup_link, widget: string }
-              - { label: 學員登入連結, name: login_link, widget: string }
-              - { label: 第四欄標題, name: contact_head, widget: string }
+              - { label: 第三欄標題, name: contact_head, widget: string }
               - { label: 官方 LINE 連結, name: line_link, widget: string }
+              - { label: 加入 LINE 按鈕, name: line_button, widget: string }
 
       - name: notfound
         label: 找不到網頁（404）
@@ -553,22 +530,22 @@ collections:
               - { label: Logo, name: logo, widget: image, required: false, hint: "去背 PNG，建議 400 × 160 px 左右的橫式 Logo，會完整顯示不裁切。放上前請先取得對方同意。" }
               - { label: 網址, name: url, widget: string, required: false }
       - name: topics
-        label: 閱讀主題
+        label: 五大洋（文章分類）
         file: src/_data/topics.json
         fields:
-          - label: 主題
+          - label: 五大洋
             name: topics
             widget: list
-            label_singular: 主題
-            summary: "{{fields.name}}"
+            label_singular: 大洋
+            allow_add: false
+            summary: "{{fields.ocean}}｜{{fields.name}}"
+            hint: 五大洋固定 5 個，對應地圖上的 5 片海，只能改文字，不能新增或刪除。
             fields:
-              - { label: 主題名稱, name: name, widget: string }
-              - label: 英文代稱
-                name: slug
-                widget: string
-                pattern: ["^[a-z0-9-]+$", "只能用小寫英文、數字和連字號"]
-                hint: 用在主題網址。已經有文章的主題請不要改。
+              - { label: 大洋名稱, name: ocean, widget: string, hint: 例如 太平洋 }
+              - { label: 主題名稱, name: name, widget: string, hint: 例如 日常好好吃 }
               - { label: 一句話說明, name: desc, widget: string }
+              - { label: 大洋小故事, name: story, widget: text, hint: 顯示在這片海的頁面上，說明為什麼這個主題配這片海 }
+              - { label: 英文代稱, name: slug, widget: hidden }
       - name: site
         label: 聯絡方式與社群
         file: src/_data/site.json

@@ -1,0 +1,60 @@
+{
+  "_note": "Where each ocean sits on the world sea map (SVG viewBox 1200 x 720) and its colours. Keyed by topic slug.",
+  "taiwan": {
+    "x": 712,
+    "y": 322
+  },
+  "oceans": {
+    "daily": {
+      "x": 850,
+      "y": 380,
+      "rx": 110,
+      "ry": 150,
+      "color": "#8FD8CF",
+      "deep": "#2D9C93",
+      "icon": "bento"
+    },
+    "body": {
+      "x": 800,
+      "y": 74,
+      "rx": 420,
+      "ry": 46,
+      "color": "#DFF3F8",
+      "deep": "#3E8EA8",
+      "icon": "iceberg",
+      "layout": "side",
+      "zx": 600,
+      "zy": 52
+    },
+    "sport": {
+      "x": 1136,
+      "y": 400,
+      "rx": 58,
+      "ry": 170,
+      "color": "#6EC6C8",
+      "deep": "#1F7F86",
+      "icon": "current"
+    },
+    "supplement": {
+      "x": 330,
+      "y": 630,
+      "rx": 430,
+      "ry": 34,
+      "color": "#D3DDF5",
+      "deep": "#3B5BA6",
+      "icon": "krill",
+      "layout": "side",
+      "zx": 600,
+      "zy": 636
+    },
+    "culture": {
+      "x": 440,
+      "y": 520,
+      "rx": 150,
+      "ry": 80,
+      "color": "#F7D9C2",
+      "deep": "#C0713C",
+      "icon": "spice"
+    }
+  }
+}

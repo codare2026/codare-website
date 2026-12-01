@@ -1,0 +1,6 @@
+[
+  { "from": "/topics/muscle/", "to": "/topics/body/" },
+  { "from": "/topics/mind/", "to": "/articles/" },
+  { "from": "/run-with-you/", "to": "/" },
+  { "from": "/events/", "to": "/partners/#events" }
+]

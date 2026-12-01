@@ -1,0 +1,22 @@
+---
+pagination:
+  data: redirects
+  size: 1
+  alias: r
+permalink: "{{ r.from }}index.html"
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>{{ site.name }}</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="{{ site.url }}{{ r.to }}">
+  <meta http-equiv="refresh" content="0; url={{ r.to }}">
+  <script>location.replace({{ r.to | jsonify | safe }} + location.search);</script>
+</head>
+<body>
+  <p>頁面已經搬家囉，<a href="{{ r.to }}">點這裡前往</a>。</p>
+</body>
+</html>

@@ -53,24 +53,23 @@
       <a class="brand" href="/" aria-label="{{ site.name }} 首頁">
         <img src="/assets/img/logo.png" alt="{{ site.name }} Co-Dare" width="900" height="421">
       </a>
+      <a class="nav-login" href="/login/"{% if page.url == "/login/" %} aria-current="page"{% endif %}>{{ pages.layout.nav.login }}</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="menu-icon" aria-hidden="true"></span><span class="sr-only">選單</span>
       </button>
       <nav id="site-nav" class="site-nav" aria-label="主選單">
+        <svg class="nav-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path class="nav-wave-back" d="M0 40C180 0 360 80 540 40S900 0 1080 40 1260 80 1440 40V120H0Z"/><path class="nav-wave-front" d="M0 70C200 30 400 110 600 70S1000 30 1200 70 1360 90 1440 70V120H0Z"/></svg>
         {%- set navItems = [
-          ["/articles/", pages.layout.nav.articles],
-          ["/tools/", pages.layout.nav.tools],
-          ["/about/", pages.layout.nav.about],
-          ["/events/", pages.layout.nav.events],
-          ["/partners/", pages.layout.nav.partners],
-          ["/run-with-you/", pages.layout.nav.runwith]
+          ["/articles/", pages.layout.nav.articles, "/topics/"],
+          ["/tools/", pages.layout.nav.tools, ""],
+          ["/about/", pages.layout.nav.about, "/team/"],
+          ["/partners/", pages.layout.nav.partners, "/events/"]
         ] -%}
         <ul>
           {%- for item in navItems %}
-          <li><a href="{{ item[0] }}"{% if page.url and page.url.startsWith(item[0]) %} aria-current="page"{% endif %}{% if item[0] == "/run-with-you/" %} class="nav-runwith"{% endif %}>{{ item[1] }}</a></li>
+          <li><a href="{{ item[0] }}"{% if page.url and (page.url.startsWith(item[0]) or (item[2] and page.url.startsWith(item[2]))) %} aria-current="page"{% endif %}>{{ item[1] }}</a></li>
           {%- endfor %}
         </ul>
-        <a class="btn btn-soft btn-line" href="{{ site.line_url }}" target="_blank" rel="noopener">{{ pages.layout.nav.line_button }}</a>
       </nav>
     </div>
   </header>
@@ -89,30 +88,21 @@
         </div>
         <div class="footer-cols">
           <div>
-            <p class="footer-head">{{ pages.layout.footer.read_head }}</p>
+            <p class="footer-head">{{ pages.layout.footer.oceans_head }}</p>
             <ul>
-              {%- for t in topics.topics | limit(4) %}<li><a href="/topics/{{ t.slug }}/">{{ t.name }}</a></li>{% endfor %}
-              <li><a href="/articles/">{{ pages.layout.footer.read_all }}</a></li>
-              <li><a href="/tools/">{{ pages.layout.footer.tools_link }}</a></li>
+              {%- for t in topics.topics %}<li><a href="/topics/{{ t.slug }}/">{{ t.ocean }}｜{{ t.name }}</a></li>{% endfor %}
+              <li><a href="/articles/">{{ pages.layout.footer.all_articles }}</a></li>
             </ul>
           </div>
           <div>
-            <p class="footer-head">{{ pages.layout.footer.about_head }}</p>
+            <p class="footer-head">{{ pages.layout.footer.explore_head }}</p>
             <ul>
+              <li><a href="/tools/">{{ pages.layout.footer.tools_link }}</a></li>
               <li><a href="/about/">{{ pages.layout.footer.about_link }}</a></li>
               <li><a href="/about/#team">{{ pages.layout.footer.team_link }}</a></li>
-              <li><a href="/events/">{{ pages.layout.footer.events_link }}</a></li>
               <li><a href="/partners/">{{ pages.layout.footer.partners_link }}</a></li>
+              <li><a href="/partners/#events">{{ pages.layout.footer.events_link }}</a></li>
               <li><a href="/partners/#collab">{{ pages.layout.footer.collab_link }}</a></li>
-            </ul>
-          </div>
-          <div>
-            <p class="footer-head">{{ pages.layout.footer.runwith_head }}</p>
-            <ul>
-              <li><a href="/run-with-you/">{{ pages.layout.footer.runwith_link }}</a></li>
-              <li><a href="/run-with-you/#faq">{{ pages.layout.footer.faq_link }}</a></li>
-              <li><a href="{{ site.signup_url }}" target="_blank" rel="noopener">{{ pages.layout.footer.signup_link }}</a></li>
-              <li><a href="{{ site.login_url }}" target="_blank" rel="noopener">{{ pages.layout.footer.login_link }}</a></li>
             </ul>
           </div>
           <div>
@@ -121,9 +111,8 @@
               <li><a href="{{ site.line_url }}" target="_blank" rel="noopener">{{ pages.layout.footer.line_link }}</a></li>
               <li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
               <li><a href="{{ site.social.instagram_url }}" target="_blank" rel="noopener">Instagram</a>　·　<a href="/about/#follow">Podcast</a></li>
-              <li>{{ site.hours }}</li>
-              <li>{{ site.method }}</li>
             </ul>
+            <a class="btn btn-primary footer-line" href="{{ site.line_url }}" target="_blank" rel="noopener">{{ pages.layout.footer.line_button }} <span class="arrow" aria-hidden="true">›</span></a>
           </div>
         </div>
       </div>
@@ -144,7 +133,6 @@
   {%- endfor %}
   {% endif %}
 
-  <a class="float-line" href="{{ site.line_url }}" target="_blank" rel="noopener" aria-label="加入官方 LINE">LINE</a>
 
   <script src="/assets/js/main.js" defer></script>
 </body>

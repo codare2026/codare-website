@@ -6,14 +6,17 @@ eleventyComputed:
   excerpt: "{{ pages.partners.seo.description }}"
 ---
 {%- import "macros.njk" as ui -%}
+{%- set P = pages.partners -%}
+{%- set kinds = ["講座", "活動", "品牌合作"] -%}
 <section class="page-head">
   <div class="container">
-    {{ ui.heading(pages.partners.head.en, pages.partners.head.title, pages.partners.head.sub) }}
+    {{ ui.heading(P.head.en, P.head.title, P.head.sub) }}
   </div>
 </section>
 
-<section class="section section-tight">
+<section class="section section-tight" id="partners">
   <div class="container">
+    {{ ui.heading(P.partners_head.en, P.partners_head.title, P.partners_head.sub) }}
     {% if partners.partners.length %}
     <ul class="partner-grid">
       {%- for p in partners.partners %}
@@ -21,10 +24,38 @@ eleventyComputed:
       {%- endfor %}
     </ul>
     {% else %}
-    <p class="center muted reveal">{{ pages.partners.empty }}</p>
+    <p class="center muted reveal">{{ P.empty }}</p>
     {% endif %}
-
-    {{ ui.collab(site, pages.partners.collab, "collab", '<a class="btn btn-soft" href="/events/">' + pages.partners.collab.events_button + '</a>') }}
   </div>
 </section>
 
+<section class="section section-alt" id="events">
+  {{ ui.wave("#FDF3E4", true) }}
+  <div class="container">
+    {{ ui.heading(P.events_head.en, P.events_head.title, P.events_head.sub) }}
+    {% if collections.events.length %}
+    <div class="chips reveal" role="group" aria-label="篩選活動類型">
+      <button class="chip" type="button" data-filter="all" aria-pressed="true">{{ P.all_chip }}</button>
+      {%- for k in kinds %}<button class="chip" type="button" data-filter="{{ k }}" aria-pressed="false">{{ k }}</button>{% endfor %}
+    </div>
+    <div class="card-grid" data-filter-list>
+      {%- for e in collections.events %}
+      <a class="card event-card reveal" href="{{ e.url }}" data-kind="{{ e.data.kind }}">
+        <div class="card-cover{% if not e.data.cover %} is-empty{% endif %}">{% if e.data.cover %}<img src="{{ e.data.cover }}" alt="{{ e.data.title }}" loading="lazy">{% else %}<img class="cover-mark" src="/assets/img/seal.png" alt="" loading="lazy">{% endif %}</div>
+        <div class="card-body">
+          <p class="card-meta"><span class="tag">{{ e.data.kind }}</span><time datetime="{{ e.date | dateIso }}">{{ e.date | dateDot }}</time></p>
+          <h3 class="card-title">{{ e.data.title }}</h3>
+          {% if e.data.partner %}<p class="card-author">與 {{ e.data.partner }}</p>{% endif %}
+        </div>
+      </a>
+      {%- endfor %}
+    </div>
+    {% else %}
+    <div class="empty reveal">
+      {{ ui.buddy("/assets/img/member4.png", P.events_empty, "left") }}
+    </div>
+    {% endif %}
+    {{ ui.collab(site, P.collab, "collab") }}
+  </div>
+  {{ ui.wave("#FFFAF2") }}
+</section>

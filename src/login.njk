@@ -1,0 +1,20 @@
+---
+layout: base.njk
+permalink: /login/
+eleventyComputed:
+  title: "{{ pages.login.seo.title }}"
+  excerpt: "{{ pages.login.seo.description }}"
+---
+{#- Placeholder until the member system (phase 2) is built -#}
+{%- import "macros.njk" as ui -%}
+{%- set L = pages.login -%}
+<section class="page-head">
+  <div class="container narrow center">
+    {{ ui.heading(L.head.en, L.head.title, L.head.sub) }}
+    <div class="empty reveal">
+      {{ ui.buddy("/assets/img/member4.png", L.bubble, "left") }}
+    </div>
+    <p class="about-lead reveal">{{ L.text }}</p>
+    <p class="btn-row center-row reveal"><a class="btn btn-primary" href="{{ site.line_url }}" target="_blank" rel="noopener">{{ L.line_button }} <span class="arrow" aria-hidden="true">›</span></a></p>
+  </div>
+</section>

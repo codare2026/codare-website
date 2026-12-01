@@ -60,6 +60,26 @@ export default function (eleventyConfig) {
   });
   eleventyConfig.addFilter("plain", (html = "") => String(html).replace(/<[^>]+>/g, "").trim());
   eleventyConfig.addFilter("jsonify", (v) => JSON.stringify(v));
+  // Ocean map: an article's port name (falls back to a shortened title) and the NEW badge
+  eleventyConfig.addFilter("portName", (item) => {
+    const name = item.data.port_name && item.data.port_name.trim();
+    if (name) return name;
+    const title = String(item.data.title || "").trim();
+    return title.length > 10 ? title.slice(0, 10) + "…" : title;
+  });
+  // The next port in the same ocean (oldest to newest, wrapping round); null if it's the only one
+  eleventyConfig.addFilter("nextPort", (items = [], url, topic) => {
+    const sameOcean = items.filter((i) => i.data.topic === topic).sort((x, y) => x.date - y.date);
+    if (sameOcean.length < 2) return null;
+    const at = sameOcean.findIndex((i) => i.url === url);
+    return sameOcean[(at + 1) % sameOcean.length];
+  });
+  // YouTube video id from any common link form (watch?v=, youtu.be/, shorts/, embed/)
+  eleventyConfig.addFilter("youtubeId", (url = "") => {
+    const m = String(url || "").match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
+    return m ? m[1] : "";
+  });
+  eleventyConfig.addFilter("isNew", (date, days = 14) => Date.now() - new Date(date) < days * 86400000);
   // schema.org JSON-LD for the page (see lib/schema.js)
   eleventyConfig.addFilter("schema", (ctx, site, pages, topics, team) => buildSchema(ctx, site, pages, topics.topics, team));
   // Switched-on promotions that use a given spot ("banner" or "popup"); dates are checked in the browser

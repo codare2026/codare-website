@@ -1,19 +1,30 @@
 {
   "seo": {
     "title": "合作夥伴",
-    "description": "口袋營養獅合作過的品牌與店家，以及講座、活動合作洽詢方式。"
+    "description": "和口袋營養獅一起出航的品牌與店家，以及講座、活動的靠港紀錄。"
   },
   "head": {
     "en": "PARTNERS",
     "title": "合作夥伴",
     "sub": "謝謝一起把好好吃飯帶給更多人的你們"
   },
+  "partners_head": {
+    "en": "SAILING TOGETHER",
+    "title": "一起出航的夥伴",
+    "sub": ""
+  },
   "empty": "合作夥伴整理中。",
+  "events_head": {
+    "en": "PORT LOG",
+    "title": "靠港紀錄",
+    "sub": "講座與活動，都留下紀錄"
+  },
+  "all_chip": "全部",
+  "events_empty": "活動紀錄整理中，下次見！",
   "collab": {
     "title": "想邀請我們辦講座？",
     "text": "企業、店家、學校與社團的營養講座和合作活動，歡迎透過官方 LINE 或 Email 聊聊你的想法。",
     "button": "講座合作洽詢",
-    "mail_label": "合作信箱",
-    "events_button": "看活動花絮"
+    "mail_label": "合作信箱"
   }
 }

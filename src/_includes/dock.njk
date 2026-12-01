@@ -1,0 +1,14 @@
+{#- Docking overlay played after the boat reaches a port, before opening it -#}
+<div class="dock" data-dock hidden>
+  <svg class="dock-waves" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+    <path class="dock-wave-1" d="M0 120C240 60 480 180 720 120S1200 60 1440 120V320H0Z"/>
+    <path class="dock-wave-2" d="M0 170C260 110 520 230 780 170S1240 120 1440 170V320H0Z"/>
+  </svg>
+  <div class="dock-card">
+    <svg class="dock-anchor" viewBox="0 0 48 48" fill="none" stroke="#3A3A36" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="9" r="4" fill="#fff"/><path d="M24 13v26M14 20h20M8 30c2 8 9 11 16 11s14-3 16-11"/><path d="M8 30l-3 4M8 30l5 2M40 30l3 4M40 30l-5 2"/></svg>
+    <p class="dock-label">靠港中…</p>
+    <p class="dock-title" data-dock-title></p>
+    <p class="dock-sub" data-dock-sub></p>
+  </div>
+  <button class="dock-skip" type="button" data-dock-skip>跳過 ›</button>
+</div>

@@ -6,33 +6,63 @@ pagination:
   alias: topic
 permalink: "/topics/{{ topic.slug }}/"
 eleventyComputed:
-  title: "{{ topic.name }}"
-  excerpt: "{{ topic.name }}：{{ topic.desc }}。口袋營養獅營養師團隊撰寫的相關文章。"
+  title: "{{ topic.ocean }}｜{{ topic.name }}"
+  excerpt: "{{ topic.ocean }}｜{{ topic.name }}：{{ topic.desc }}。口袋營養獅營養師團隊撰寫的相關文章。"
 ---
 {%- import "macros.njk" as ui -%}
+{%- set o = oceanmap.oceans[topic.slug] -%}
 {%- set list = collections.articles | where("topic", topic.slug) -%}
-<section class="page-head">
+<section class="ocean-head" style="--c: {{ o.color }}; --d: {{ o.deep }};">
   <div class="container">
-    {{ ui.heading(pages.articles.topic_en, topic.name, topic.desc) }}
-    <nav class="chips reveal" aria-label="閱讀主題">
-      <a class="chip" href="/articles/">{{ pages.articles.all_chip }}</a>
-      {%- for t in topics.topics %}<a class="chip" href="/topics/{{ t.slug }}/"{% if t.slug == topic.slug %} aria-current="page"{% endif %}>{{ t.name }}</a>{% endfor %}
-    </nav>
+    <nav class="crumbs reveal" aria-label="麵包屑"><a href="/">首頁</a><span>›</span><a href="/articles/">{{ pages.layout.nav.articles }}</a></nav>
+    <div class="ocean-head-title reveal">
+      <span class="ocean-head-icon" aria-hidden="true">{% include "ocean-icon.njk" %}</span>
+      <div>
+        <p class="eyebrow">{{ topic.ocean }}</p>
+        <h1>{{ topic.ocean }}｜{{ topic.name }}</h1>
+        <p class="ocean-head-desc">{{ topic.desc }}</p>
+      </div>
+    </div>
+    {% if topic.story %}<p class="ocean-story reveal">{{ topic.story }}</p>{% endif %}
   </div>
 </section>
+
 <section class="section section-tight">
   <div class="container">
+    {% if list.length %}
+    <div class="harbor" data-harbor style="--c: {{ o.color }}; --d: {{ o.deep }};">
+      <div class="harbor-ports">
+        {%- for item in list | reverse %}
+        <a class="port{% if item.date | isNew %} is-new{% endif %}" href="{{ item.url }}" data-sail data-dock-title="{{ topic.ocean }}・{{ item | portName }}" data-dock-sub="{{ item.data.title }}">
+          <span class="port-flag" aria-hidden="true"><svg viewBox="0 0 32 40" fill="none" stroke="#3A3A36" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 38V4"/><path d="M8 5h18l-5 7 5 7H8" fill="{{ o.color }}"/></svg></span>
+          <span class="port-name">{{ item | portName }}{% if item.date | isNew %}<i class="port-new">NEW</i>{% endif %}</span>
+          <span class="port-title">{{ item.data.title }}</span>
+        </a>
+        {%- endfor %}
+      </div>
+      <div class="boat boat-harbor" data-boat aria-hidden="true">{% include "boat.njk" %}</div>
+    </div>
+    {% else %}
+    <div class="harbor harbor-building" style="--c: {{ o.color }}; --d: {{ o.deep }};">
+      {{ ui.buddy("/assets/img/member2.png", pages.home.oceans.building_bubble, "left") }}
+      <p class="harbor-building-text">🚧 {{ pages.home.oceans.building }}</p>
+    </div>
+    {% endif %}
+
+    <nav class="chips reveal ocean-chips" aria-label="五大洋">
+      <a class="chip" href="/articles/">{{ pages.articles.all_chip }}</a>
+      {%- for t in topics.topics %}<a class="chip" href="/topics/{{ t.slug }}/"{% if t.slug == topic.slug %} aria-current="page"{% endif %}>{{ t.ocean }}｜{{ t.name }}</a>{% endfor %}
+    </nav>
+
     {% if list.length %}
     <div class="card-grid">
       {%- for item in list %}
       {{ ui.articleCard(item, topics.topics, collections.team, site) }}
       {%- endfor %}
     </div>
-    {% else %}
-    <div class="empty reveal">
-      {{ ui.buddy("/assets/img/member2.png", pages.articles.empty_bubble, "left") }}
-      <p><a class="btn btn-soft" href="/articles/">{{ pages.articles.empty_button }} <span class="arrow" aria-hidden="true">›</span></a></p>
-    </div>
     {% endif %}
   </div>
 </section>
+
+{% include "dock.njk" %}
+<script src="/assets/js/ocean.js" defer></script>
