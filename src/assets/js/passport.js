@@ -31,6 +31,65 @@
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
     });
+    // Full-screen viewer: one page at a time, swipe or ‹ › to turn. Phones open it by tapping the book.
+    const openViewer = () => {
+      const faces = leaves.flatMap((leaf) => [...leaf.querySelectorAll(".pp-face")]);
+      const overlay = document.createElement("div");
+      overlay.className = "ppv";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-label", "航海護照");
+      overlay.innerHTML = '<div class="ppv-bar"><span class="ppv-count" aria-live="polite"></span><button class="ppv-close" type="button" aria-label="關閉">✕</button></div><div class="ppv-track"></div><div class="ppv-nav"><button class="pp-btn" type="button" data-v="-1" aria-label="上一頁">‹</button><button class="pp-btn" type="button" data-v="1" aria-label="下一頁">›</button></div>';
+      const track = overlay.querySelector(".ppv-track");
+      faces.forEach((face) => {
+        const slide = document.createElement("div");
+        slide.className = "ppv-slide";
+        const page = document.createElement("div");
+        page.className = "ppv-page" + (face.querySelector(".pp-cover") ? " is-cover" : "");
+        page.innerHTML = face.innerHTML;
+        slide.append(page);
+        track.append(slide);
+      });
+      const countEl = overlay.querySelector(".ppv-count");
+      const index = () => Math.round(track.scrollLeft / track.clientWidth);
+      const update = () => { countEl.textContent = `${index() + 1} / ${faces.length}`; };
+      let cur = 0, settle = null;
+      const goTo = (i) => {
+        cur = Math.max(0, Math.min(faces.length - 1, i));
+        track.scrollTo({ left: cur * track.clientWidth, behavior: "smooth" });
+        countEl.textContent = `${cur + 1} / ${faces.length}`;
+      };
+      const close = () => {
+        overlay.remove();
+        document.documentElement.classList.remove("ppv-open");
+        removeEventListener("keydown", onKey);
+      };
+      const onKey = (e) => {
+        if (e.key === "Escape") close();
+        if (e.key === "ArrowRight") goTo(cur + 1);
+        if (e.key === "ArrowLeft") goTo(cur - 1);
+      };
+      overlay.querySelector(".ppv-close").addEventListener("click", close);
+      overlay.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => goTo(cur + Number(b.dataset.v))));
+      // after a swipe settles, remember where we are
+      track.addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(() => { cur = index(); update(); }, 140); }, { passive: true });
+      addEventListener("keydown", onKey);
+      document.body.append(overlay);
+      document.documentElement.classList.add("ppv-open");
+      // start on the page the book is open at
+      const start = at === 0 ? 0 : Math.min(faces.length - 1, 2 * at - 1);
+      requestAnimationFrame(() => { cur = start; track.scrollLeft = start * track.clientWidth; update(); });
+      overlay.querySelector(".ppv-close").focus();
+    };
+    const zoom = root.querySelector("[data-pp-zoom]");
+    if (zoom) zoom.addEventListener("click", openViewer);
+    const phone = matchMedia("(max-width: 640px)");
+    book.addEventListener("click", (e) => {
+      if (!phone.matches) return;
+      e.stopPropagation();
+      openViewer();
+    }, true);
+
     let startX = null;
     book.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
     book.addEventListener("touchend", (e) => {
