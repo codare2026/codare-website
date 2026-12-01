@@ -34,7 +34,19 @@
     const sea = JSON.parse(map.querySelector("[data-sea]").textContent);
     const boat = map.querySelector("[data-boat]");
     const scroller = map.closest("[data-seamap-scroll]");
-    const home = { left: boat.style.getPropertyValue("--x"), top: boat.style.getPropertyValue("--y") };
+    // Signed-in members: the boat waits where they last docked (or at their first goal) if that sea has ports
+    try {
+      const keyed = Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k));
+      const ocean = keyed && localStorage.getItem("cd_boat_ocean");
+      const port = ocean && map.querySelector(`.port-main[data-ocean="${ocean}"]:not(.is-building)`);
+      if (port && sea.nodes[port.dataset.node]) {
+        const [x, y] = sea.nodes[port.dataset.node];
+        boat.dataset.node = port.dataset.node;
+        boat.style.setProperty("--x", (x / W) * 100 + "%");
+        boat.style.setProperty("--y", (y / H) * 100 + "%");
+      }
+    } catch (e) {}
+    const home = { left: boat.style.getPropertyValue("--x"), top: boat.style.getPropertyValue("--y"), node: boat.dataset.node };
 
     const place = ([x, y]) => {
       boat.style.left = (x / W) * 100 + "%";
@@ -47,6 +59,11 @@
 
     // On narrow screens the world map scrolls sideways: start with the boat (Taiwan) in view
     follow(sea.nodes[boat.dataset.node][0]);
+    // Docking at a port remembers it as the boat's next starting point
+    map.addEventListener("click", (e) => {
+      const link = e.target.closest("[data-sail]");
+      if (link && link.dataset.ocean) try { localStorage.setItem("cd_boat_ocean", link.dataset.ocean); } catch (err) {}
+    });
 
     // The boat's last stop is on top of the port's round pin, in map pixels
     const pinPoint = (link) => {
@@ -100,6 +117,7 @@
       boat.classList.remove("is-sailing", "is-facing-left");
       boat.style.left = home.left;
       boat.style.top = home.top;
+      boat.dataset.node = home.node;
       map.querySelectorAll(".is-arriving").forEach((l) => l.classList.remove("is-arriving"));
       if (dock) { dock.classList.remove("is-on"); dock.hidden = true; }
     });

@@ -6,7 +6,11 @@
     <p class="pp-ocean-topic">{{ t.name }}</p>
     <div class="pp-stamps">
       {%- for item in ports %}
+      {%- if live %}
+      <span class="pp-stamp is-empty" data-ref="{{ item.url }}" style="--r: {{ (loop.index * 37) % 24 - 12 }}deg;"><b>{{ item | portName }}</b><small></small></span>
+      {%- else %}
       <span class="pp-stamp" style="--r: {{ (loop.index * 37) % 24 - 12 }}deg;"><b>{{ item | portName }}</b><small>{{ item.date | dateDot }}</small></span>
+      {%- endif %}
       {%- endfor %}
       {%- for i in range(ports.length, slots) %}<span class="pp-stamp is-empty"></span>{% endfor %}
     </div>

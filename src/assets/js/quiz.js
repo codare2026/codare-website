@@ -1,5 +1,5 @@
 // 靠港小測驗: one tap answers a question, shows right/wrong and the explanation.
-// Answering every question (right or wrong) completes the port. Member stamps come in phase 2.
+// Answering every question (right or wrong) completes the port; stamp.js then stamps the passport.
 (() => {
   document.querySelectorAll("[data-quiz]").forEach((quiz) => {
     const questions = [...quiz.querySelectorAll(".quiz-q")];
@@ -17,6 +17,7 @@
         const right = picked === answer;
         q.classList.add("is-answered", right ? "is-right" : "is-wrong");
         opt.classList.add("is-picked");
+        q.dataset.picked = picked;
         options.forEach((o) => {
           o.disabled = true;
           if (parseInt(o.dataset.index, 10) === answer) o.classList.add("is-answer");
@@ -30,7 +31,8 @@
           done.textContent = quiz.dataset.done;
           done.hidden = false;
           quiz.classList.add("is-done");
-          quiz.dispatchEvent(new CustomEvent("port:complete", { bubbles: true }));
+          const answers = questions.map((x) => parseInt(x.dataset.picked, 10));
+          quiz.dispatchEvent(new CustomEvent("port:complete", { bubbles: true, detail: { answers } }));
         }
       }));
     });

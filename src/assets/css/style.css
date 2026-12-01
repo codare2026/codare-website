@@ -991,3 +991,27 @@ a.topbar-inner:hover .topbar-cta .arrow { transform: translateX(4px); }
 .auth-head + .section, .doc-head + .section { padding-top: 8px; }
 .doc-head .prose, .doc-head + .section .prose { padding-top: 0; }
 .auth-goals legend small { display: block; margin: 2px 0 0; }
+
+/* Live passport: ports not stamped yet show their name faintly */
+.pp-stamp.is-empty b { opacity: .32; }
+.pp-stamp.is-empty small { display: none; }
+.pp-stamp.is-fresh { animation: stamp-in .6s var(--ease); }
+@keyframes stamp-in { 0% { transform: scale(1.8) rotate(var(--r, 0deg)); opacity: 0; } 60% { transform: scale(.92) rotate(var(--r, 0deg)); opacity: 1; } }
+.member-side { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
+.member-passport h2 { font-size: 22px; color: var(--lake); margin-bottom: 12px; }
+.member-flash { background: #E5F5EC; color: #2C7A4F; border-radius: 14px; padding: 10px 16px; margin-bottom: 18px; }
+.member-flash[hidden] { display: none; }
+
+/* Quiz → stamp */
+.quiz-stamped { font: 14px var(--round); color: #2C7A4F; background: #E5F5EC; border-radius: 999px; padding: 2px 10px; vertical-align: middle; margin-left: 6px; letter-spacing: 0; }
+.quiz-stamped[hidden] { display: none; }
+.quiz-stamp { margin-top: 18px; display: flex; align-items: center; gap: 18px; background: var(--card); border: 2.5px solid #3A3A36; border-radius: 22px; padding: 16px 18px; }
+.quiz-stamp[hidden] { display: none; }
+.quiz-stamp-art { flex: none; width: 92px; height: 92px; border-radius: 50%; border: 3px solid var(--lake); color: var(--lake); display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-10deg); background: radial-gradient(circle, #fff 60%, var(--mint-pale)); }
+.quiz-stamp-art b { font: 18px var(--round); letter-spacing: .06em; }
+.quiz-stamp-art small { font: 11px var(--en); }
+.quiz-stamp-art.is-new { animation: stamp-in .7s var(--ease); }
+.quiz-stamp-text { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; }
+.quiz-stamp-text p { margin: 0; color: var(--body); font-size: 14px; }
+.quiz-stamp-text .quiz-stamp-title { font: 18px var(--round); color: var(--lake); }
+@media (max-width: 640px) { .quiz-stamp { flex-direction: column; text-align: center; } .quiz-stamp-text { align-items: center; } }

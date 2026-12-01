@@ -11,7 +11,7 @@
 
     {%- for t in topics.topics %}{% set o = oceanmap.oceans[t.slug] %}{% if o %}
     {%- set count = (collections.articles | where("topic", t.slug)).length %}
-    <a class="port-main{% if not count %} is-building{% endif %}{% if o.layout == 'side' %} is-side{% endif %}" href="/topics/{{ t.slug }}/" data-sail data-node="{{ o.node }}" data-dock-title="{{ t.ocean }}" data-dock-sub="{{ t.name }}"
+    <a class="port-main{% if not count %} is-building{% endif %}{% if o.layout == 'side' %} is-side{% endif %}" href="/topics/{{ t.slug }}/" data-sail data-node="{{ o.node }}" data-ocean="{{ t.slug }}" data-dock-title="{{ t.ocean }}" data-dock-sub="{{ t.name }}"
        style="--x: {{ o.x / W * 100 }}%; --y: {{ o.y / Hh * 100 }}%; --c: {{ o.color }}; --d: {{ o.deep }};">
       <span class="port-pin" aria-hidden="true">{% include "ocean-icon.njk" %}</span>
       <span class="port-label">

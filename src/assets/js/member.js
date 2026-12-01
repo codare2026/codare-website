@@ -168,6 +168,61 @@
       fill();
       loading.hidden = true;
       body.hidden = false;
+      await passport();
+    };
+
+    // Stamps and level come from the database (my_passport); a quiz answered before logging in is stamped now
+    const LEVELS = ["港邊見習生", "初次啟航者", "港灣巡航者", "近海探索者", "外海冒險者", "跨海航行者", "遠洋探險家", "大洋領航家", "極地遠征家", "環洋航行家"];
+    const pp = member.querySelector("[data-pp-live]");
+    const dot = (iso) => { const d = new Date(iso); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; };
+    const passport = async () => {
+      let fresh = null;
+      try {
+        const pending = JSON.parse(localStorage.getItem("cd_pending_stamp") || "null");
+        if (pending && Date.now() - pending.at < 7 * 864e5) {
+          const { data, error } = await sb.rpc("claim_port_stamp", { p_slug: pending.slug, p_answers: pending.answers });
+          if (!error && data && data.new_stamp) {
+            fresh = pending.slug;
+            const flash = member.querySelector("[data-member-flash]");
+            flash.textContent = M.messages.pending_done;
+            flash.hidden = false;
+          }
+        }
+        localStorage.removeItem("cd_pending_stamp");
+      } catch (e) {}
+
+      const { data: P, error } = await sb.rpc("my_passport");
+      if (error || !P) return;
+      const level = P.level || 1;
+      set("level", LEVELS[level - 1]);
+      set("total", String(P.total));
+      if (pp) {
+        pp.querySelectorAll("[data-lv]").forEach((li, i) => {
+          const n = i + 1;
+          li.className = n === level ? "is-current" : n < level ? "is-done" : "is-locked";
+          li.textContent = n <= level ? li.dataset.lv : "？？？";
+        });
+        const lectureSlots = [...pp.querySelectorAll("[data-lecture-slot]")];
+        P.stamps.forEach((st) => {
+          if (st.kind === "port") {
+            const slot = pp.querySelector(`[data-ref="${CSS.escape(st.ref)}"]`);
+            if (!slot) return;
+            slot.classList.remove("is-empty");
+            slot.querySelector("small").textContent = dot(st.at);
+            if (st.ref === fresh) slot.classList.add("is-fresh");
+          } else {
+            const slot = lectureSlots.shift();
+            if (!slot) return;
+            slot.className = "pp-stamp pp-stamp-lecture";
+            slot.innerHTML = "<b></b><small></small>";
+            slot.querySelector("b").textContent = st.label;
+            slot.querySelector("small").textContent = dot(st.at);
+          }
+        });
+      }
+      // The home map's boat starts from the last port visited, or the first goal
+      const last = [...P.stamps].reverse().find((st) => st.kind === "port");
+      try { localStorage.setItem("cd_boat_ocean", (last && last.ocean) || me.goals[0]); } catch (e) {}
     };
 
     const openEdit = (on) => {
@@ -208,6 +263,7 @@
     });
 
     member.querySelector("[data-logout]").addEventListener("click", async () => {
+      try { localStorage.removeItem("cd_boat_ocean"); } catch (e) {}
       await sb.auth.signOut();
       location.href = "/";
     });

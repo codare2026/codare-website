@@ -1,0 +1,11 @@
+---
+permalink: /ports.json
+eleventyExcludeFromCollections: true
+---
+{#- Every published port (article) with its ocean and number of quiz questions.
+    The deploy workflow copies this into Supabase (public.ports) so stamps can be checked server-side. -#}
+[
+{%- for item in collections.articles %}
+  {{ { slug: item.url, ocean: item.data.topic, port_name: (item | portName), title: item.data.title | trim, question_count: (item.data.questions.length if item.data.questions else 0) } | scriptJson | safe }}{% if not loop.last %},{% endif %}
+{%- endfor %}
+]

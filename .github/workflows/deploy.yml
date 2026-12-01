@@ -34,6 +34,11 @@ jobs:
       - run: npx eleventy
         env:
           PATH_PREFIX: ${{ steps.pages.outputs.base_path }}/
+      - name: Sync ports to Supabase
+        run: node scripts/sync-ports.mjs
+        env:
+          SUPABASE_URL: https://iqfnbwyjehwdbxptquyr.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

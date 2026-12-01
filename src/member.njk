@@ -24,6 +24,7 @@ noindex: true
         <h1>{{ M.head.hello }}<span data-f="nickname"></span>{{ M.head.hello_after }}</h1>
       </div>
 
+      <p class="member-flash" data-member-flash role="status" hidden></p>
       <div class="member-grid">
         <div class="member-card">
           <div class="member-card-top">
@@ -34,8 +35,8 @@ noindex: true
             </div>
           </div>
           <dl class="member-stats">
-            <div><dt>{{ M.card.level }}</dt><dd>{{ levels[0] }}</dd></div>
-            <div><dt>{{ M.card.stamps }}</dt><dd>0 {{ M.card.stamps_unit }}</dd></div>
+            <div><dt>{{ M.card.level }}</dt><dd data-f="level">{{ levels[0] }}</dd></div>
+            <div><dt>{{ M.card.stamps }}</dt><dd><span data-f="total">0</span> {{ M.card.stamps_unit }}</dd></div>
           </dl>
 
           <dl class="member-info" data-member-view>
@@ -80,6 +81,12 @@ noindex: true
           </div>
         </div>
 
+        <div class="member-side">
+        <div class="member-passport">
+          <h2>{{ M.passport_title }}</h2>
+          {%- set ppLive = true %}
+          {% include "passport.njk" %}
+        </div>
         <div class="member-start">
           <h2>{{ M.start.title }}</h2>
           <div class="member-start-list">
@@ -93,10 +100,12 @@ noindex: true
           </div>
           <p class="member-note">{{ M.passport_note }}</p>
         </div>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 {% include "supabase.njk" %}
+<script src="/assets/js/passport.js" defer></script>
 <script src="/assets/js/member.js" defer></script>

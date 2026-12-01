@@ -53,8 +53,9 @@ layout: base.njk
 
     {% if questions and questions.length %}
     {%- set Q = pages.article.quiz %}
-    <section class="quiz" data-quiz data-done="{{ Q.done }}" data-correct="{{ Q.correct }}" data-wrong="{{ Q.wrong }}">
-      <h2>{{ Q.title }}</h2>
+    <section class="quiz" data-quiz data-done="{{ Q.done }}" data-correct="{{ Q.correct }}" data-wrong="{{ Q.wrong }}" data-port="{{ page.url }}">
+      <script type="application/json" data-stamp-text>{{ Q | scriptJson | safe }}</script>
+      <h2>{{ Q.title }} <span class="quiz-stamped" data-stamped hidden>✅ {{ Q.stamp_badge }}</span></h2>
       <p class="quiz-sub">{{ Q.sub }}</p>
       <ol class="quiz-list">
         {%- for q in questions %}
@@ -72,6 +73,7 @@ layout: base.njk
         {%- endfor %}
       </ol>
       <p class="quiz-done" hidden></p>
+      <div class="quiz-stamp" data-stamp-box hidden aria-live="polite"></div>
     </section>
     {% endif %}
 
@@ -99,4 +101,8 @@ layout: base.njk
   </div>
   {{ ui.wave("#FFFAF2") }}
 </section>
-{% if questions and questions.length %}<script src="/assets/js/quiz.js" defer></script>{% endif %}
+{% if questions and questions.length %}
+<script type="application/json" data-supabase>{{ { url: supabase.url, key: supabase.anon_key } | scriptJson | safe }}</script>
+<script src="/assets/js/quiz.js" defer></script>
+<script src="/assets/js/stamp.js" defer></script>
+{% endif %}
