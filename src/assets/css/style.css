@@ -626,7 +626,8 @@ a.topbar-inner:hover .topbar-cta .arrow { transform: translateX(4px); }
   background: #fff; border: 3px solid #3A3A36; box-shadow: 0 6px 0 var(--d), var(--shadow);
   transition: transform .3s var(--ease);
 }
-.port-pin svg { width: 40px; height: 40px; }
+.port-pin img, .port-pin svg { width: 40px; height: 40px; }
+.ocean-glyph { display: block; object-fit: contain; }
 .port-main:hover .port-pin, .port-main:focus-visible .port-pin { transform: translateY(-6px) rotate(-4deg); }
 .port-label {
   display: flex; flex-direction: column; align-items: center; line-height: 1.35; text-align: center;
@@ -663,8 +664,8 @@ a.topbar-inner:hover .topbar-cta .arrow { transform: translateX(4px); }
   transition: transform .35s var(--ease), box-shadow .35s var(--ease);
 }
 .ocean-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); }
-.ocean-card-icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--c); border: 3px solid #3A3A36; margin-bottom: 8px; }
-.ocean-card-icon svg { width: 40px; height: 40px; }
+.ocean-card-icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 3px solid #3A3A36; box-shadow: 0 5px 0 var(--d); margin-bottom: 10px; }
+.ocean-card-icon img { width: 40px; height: 40px; }
 .ocean-card-name { font: 22px var(--round); color: var(--d); letter-spacing: .1em; }
 .ocean-card-topic { font-weight: 500; }
 .ocean-card-desc { font-size: 13px; font-weight: 300; color: var(--body); }
@@ -718,8 +719,8 @@ a.topbar-inner:hover .topbar-cta .arrow { transform: translateX(4px); }
 .pp-field { font: 6cqw var(--round); color: var(--ink); padding: 2.4cqw 0; border-top: 1px dashed var(--line); }
 .pp-pledge { color: var(--lake); }
 .pp-ocean-name { display: flex; align-items: center; gap: 3cqw; font: 10cqw var(--round); color: var(--d, var(--lake)); letter-spacing: .1em; }
-.pp-ocean-icon { width: 14cqw; height: 14cqw; border-radius: 50%; background: var(--c, var(--mint)); border: 2px solid #3A3A36; display: grid; place-items: center; }
-.pp-ocean-icon svg { width: 72%; height: 72%; }
+.pp-ocean-icon { width: 14cqw; height: 14cqw; border-radius: 50%; background: #fff; border: 2px solid #3A3A36; box-shadow: 0 1cqw 0 var(--d, var(--lake)); display: grid; place-items: center; }
+.pp-ocean-icon img { width: 66%; height: 66%; }
 .pp-ocean-topic { font-size: 5.4cqw; color: var(--body); margin: 1cqw 0 5cqw; }
 .pp-stamps { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4cqw; align-content: start; }
 .pp-stamp {
@@ -739,6 +740,9 @@ a.topbar-inner:hover .topbar-cta .arrow { transform: translateX(4px); }
 .pp-levels li.is-done::before { content: "✓"; background: var(--mint); border: 0; color: #fff; }
 .pp-levels li.is-current { color: var(--deep); font-weight: 500; }
 .pp-levels li.is-current::before { background: var(--lake); color: #fff; border: 0; }
+.pp-levels li.is-locked { color: #C9C2B6; letter-spacing: .2em; }
+.pp-levels li.is-locked::before { content: "🔒"; border: 0; font-size: 3.6cqw; }
+.pp-levels-note { margin-top: auto; font-size: 4.4cqw; color: var(--muted); }
 .pp-controls { display: flex; align-items: center; gap: 14px; }
 .pp-btn { width: 40px; height: 40px; border-radius: 50%; border: var(--dotted); background: var(--card); color: var(--lake); font: 700 20px var(--en); cursor: pointer; }
 .pp-btn:disabled { opacity: .35; cursor: default; }
@@ -753,7 +757,7 @@ a.topbar-inner:hover .topbar-cta .arrow { transform: translateX(4px); }
 .ocean-head { position: relative; padding: 36px 0 28px; background: linear-gradient(color-mix(in srgb, var(--c) 55%, var(--bg)), var(--bg)); }
 .ocean-head-title { display: flex; align-items: center; gap: 18px; margin-top: 12px; }
 .ocean-head-icon { flex: none; width: 76px; height: 76px; border-radius: 50%; background: #fff; border: 3px solid #3A3A36; display: grid; place-items: center; box-shadow: 0 6px 0 var(--d); }
-.ocean-head-icon svg { width: 48px; height: 48px; }
+.ocean-head-icon img { width: 48px; height: 48px; }
 .ocean-head h1 { font-size: clamp(26px, 4.4vw, 40px); color: var(--d); letter-spacing: .06em; }
 .ocean-head .eyebrow { color: var(--d); }
 .ocean-head-desc { color: var(--body); font-weight: 300; }

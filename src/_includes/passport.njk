@@ -25,32 +25,34 @@
       </div></div>
     </div>
     <div class="pp-leaf" data-pp-leaf>
-      <div class="pp-face pp-front">{% set t = T[0] %}{% include "passport-ocean.njk" %}</div>
-      <div class="pp-face pp-back">{% set t = T[1] %}{% include "passport-ocean.njk" %}</div>
+      <div class="pp-face pp-front"><div class="pp-page pp-levels">
+        <p class="pp-page-title">航行等級</p>
+        <ol>
+          {%- for lv in ["港邊見習生", "初次啟航者", "港灣巡航者", "近海探索者", "外海冒險者", "跨海航行者", "遠洋探險家", "大洋領航家", "極地遠征家", "環洋航行家"] %}
+          {%- set current = 3 %}
+          <li class="{% if loop.index == current %}is-current{% elif loop.index < current %}is-done{% else %}is-locked{% endif %}">{% if loop.index <= current %}{{ lv }}{% else %}？？？{% endif %}</li>
+          {%- endfor %}
+        </ol>
+        <p class="pp-levels-note">繼續航行，解鎖下一個稱號！</p>
+      </div></div>
+      <div class="pp-face pp-back">{% set t = T[0] %}{% include "passport-ocean.njk" %}</div>
     </div>
     <div class="pp-leaf" data-pp-leaf>
-      <div class="pp-face pp-front">{% set t = T[2] %}{% include "passport-ocean.njk" %}</div>
-      <div class="pp-face pp-back">{% set t = T[3] %}{% include "passport-ocean.njk" %}</div>
+      <div class="pp-face pp-front">{% set t = T[1] %}{% include "passport-ocean.njk" %}</div>
+      <div class="pp-face pp-back">{% set t = T[2] %}{% include "passport-ocean.njk" %}</div>
     </div>
     <div class="pp-leaf" data-pp-leaf>
-      <div class="pp-face pp-front">{% set t = T[4] %}{% include "passport-ocean.njk" %}</div>
-      <div class="pp-face pp-back"><div class="pp-page pp-lecture">
+      <div class="pp-face pp-front">{% set t = T[3] %}{% include "passport-ocean.njk" %}</div>
+      <div class="pp-face pp-back">{% set t = T[4] %}{% include "passport-ocean.njk" %}</div>
+    </div>
+    <div class="pp-leaf" data-pp-leaf>
+      <div class="pp-face pp-front"><div class="pp-page pp-lecture">
         <p class="pp-ocean-name">🎤 講座紀念章</p>
         <p class="pp-ocean-topic">參加講座，現場掃 QR Code 蓋章</p>
         <div class="pp-stamps">
           <span class="pp-stamp pp-stamp-lecture" style="--r: -8deg;"><b>盲盒講座</b><small>2026.11.05</small></span>
           {%- for i in range(1, slots) %}<span class="pp-stamp is-empty"></span>{% endfor %}
         </div>
-      </div></div>
-    </div>
-    <div class="pp-leaf" data-pp-leaf>
-      <div class="pp-face pp-front"><div class="pp-page pp-levels">
-        <p class="pp-page-title">航行等級</p>
-        <ol>
-          {%- for lv in ["港邊見習生", "初次啟航者", "港灣巡航者", "近海探索者", "外海冒險者", "跨海航行者", "遠洋探險家", "大洋領航家", "極地遠征家", "環洋航行家"] %}
-          <li{% if loop.index == 3 %} class="is-current"{% elif loop.index < 3 %} class="is-done"{% endif %}>{{ lv }}</li>
-          {%- endfor %}
-        </ol>
       </div></div>
       <div class="pp-face pp-back"><div class="pp-cover pp-backcover">
         <img class="pp-cover-seal" src="/assets/img/seal.png" alt="">

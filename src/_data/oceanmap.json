@@ -1,8 +1,8 @@
 {
   "_note": "Where each port sits on the sea map image (src/assets/img/ocean/seamap.webp, 2000 x 1200 px) and each ocean's colours. Keyed by topic slug.",
   "taiwan": {
-    "x": 1620,
-    "y": 545
+    "x": 1616,
+    "y": 535
   },
   "oceans": {
     "daily": {
@@ -10,14 +10,14 @@
       "y": 610,
       "color": "#8FD8CF",
       "deep": "#2D9C93",
-      "icon": "bento"
+      "icon": "daily"
     },
     "body": {
       "x": 1040,
       "y": 70,
       "color": "#DFF3F8",
       "deep": "#3E8EA8",
-      "icon": "iceberg",
+      "icon": "body",
       "layout": "side"
     },
     "sport": {
@@ -25,14 +25,14 @@
       "y": 500,
       "color": "#6EC6C8",
       "deep": "#1F7F86",
-      "icon": "current"
+      "icon": "sport"
     },
     "supplement": {
       "x": 1090,
       "y": 1030,
       "color": "#D3DDF5",
       "deep": "#3B5BA6",
-      "icon": "krill",
+      "icon": "supplement",
       "layout": "side"
     },
     "culture": {
@@ -40,7 +40,7 @@
       "y": 820,
       "color": "#F7D9C2",
       "deep": "#C0713C",
-      "icon": "spice"
+      "icon": "culture"
     }
   },
   "width": 2000,
