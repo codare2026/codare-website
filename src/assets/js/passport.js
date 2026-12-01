@@ -31,33 +31,41 @@
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
     });
-    // Full-screen viewer: one page at a time, swipe or ‹ › to turn. Phones open it by tapping the book.
+    // Full-screen viewer: one page at a time; each page turns like a real page (swipe or ‹ ›).
+    // Phones open it by tapping the book.
     const openViewer = () => {
       const faces = leaves.flatMap((leaf) => [...leaf.querySelectorAll(".pp-face")]);
+      const N = faces.length;
       const overlay = document.createElement("div");
       overlay.className = "ppv";
       overlay.setAttribute("role", "dialog");
       overlay.setAttribute("aria-modal", "true");
       overlay.setAttribute("aria-label", "航海護照");
-      overlay.innerHTML = '<div class="ppv-bar"><span class="ppv-count" aria-live="polite"></span><button class="ppv-close" type="button" aria-label="關閉">✕</button></div><div class="ppv-track"></div><div class="ppv-nav"><button class="pp-btn" type="button" data-v="-1" aria-label="上一頁">‹</button><button class="pp-btn" type="button" data-v="1" aria-label="下一頁">›</button></div>';
-      const track = overlay.querySelector(".ppv-track");
-      faces.forEach((face) => {
-        const slide = document.createElement("div");
-        slide.className = "ppv-slide";
+      overlay.innerHTML = '<div class="ppv-bar"><span class="ppv-count" aria-live="polite"></span><button class="ppv-close" type="button" aria-label="關閉">✕</button></div><div class="ppv-stage"><div class="ppv-stack"></div></div><div class="ppv-nav"><button class="pp-btn" type="button" data-v="-1" aria-label="上一頁">‹</button><button class="pp-btn" type="button" data-v="1" aria-label="下一頁">›</button></div>';
+      const stack = overlay.querySelector(".ppv-stack");
+      const pages = faces.map((face, i) => {
         const page = document.createElement("div");
         page.className = "ppv-page" + (face.querySelector(".pp-cover") ? " is-cover" : "");
+        page.style.zIndex = N - i; // earlier pages lie on top
         page.innerHTML = face.innerHTML;
-        slide.append(page);
-        track.append(slide);
+        stack.append(page);
+        return page;
       });
       const countEl = overlay.querySelector(".ppv-count");
-      const index = () => Math.round(track.scrollLeft / track.clientWidth);
-      const update = () => { countEl.textContent = `${index() + 1} / ${faces.length}`; };
-      let cur = 0, settle = null;
+      const prevBtn = overlay.querySelector('[data-v="-1"]');
+      const nextBtn = overlay.querySelector('[data-v="1"]');
+      let cur = 0;
+      const update = () => {
+        countEl.textContent = `${cur + 1} / ${N}`;
+        prevBtn.disabled = cur === 0;
+        nextBtn.disabled = cur === N - 1;
+      };
       const goTo = (i) => {
-        cur = Math.max(0, Math.min(faces.length - 1, i));
-        track.scrollTo({ left: cur * track.clientWidth, behavior: "smooth" });
-        countEl.textContent = `${cur + 1} / ${faces.length}`;
+        i = Math.max(0, Math.min(N - 1, i));
+        // pages before i are turned away, the rest lie flat
+        pages.forEach((p, k) => p.classList.toggle("is-turned", k < i));
+        cur = i;
+        update();
       };
       const close = () => {
         overlay.remove();
@@ -70,15 +78,29 @@
         if (e.key === "ArrowLeft") goTo(cur - 1);
       };
       overlay.querySelector(".ppv-close").addEventListener("click", close);
-      overlay.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => goTo(cur + Number(b.dataset.v))));
-      // after a swipe settles, remember where we are
-      track.addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(() => { cur = index(); update(); }, 140); }, { passive: true });
+      prevBtn.addEventListener("click", () => goTo(cur - 1));
+      nextBtn.addEventListener("click", () => goTo(cur + 1));
+      // swipe left = next page, swipe right = previous page; a tap on the right/left half turns too
+      const stage = overlay.querySelector(".ppv-stage");
+      let sx = null, sy = null;
+      stage.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      stage.addEventListener("touchend", (e) => {
+        if (sx === null) return;
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        sx = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) goTo(cur + (dx < 0 ? 1 : -1));
+      });
+      stage.addEventListener("click", (e) => {
+        const box = stage.getBoundingClientRect();
+        goTo(cur + (e.clientX > box.left + box.width / 2 ? 1 : -1));
+      });
       addEventListener("keydown", onKey);
       document.body.append(overlay);
       document.documentElement.classList.add("ppv-open");
-      // start on the page the book is open at
-      const start = at === 0 ? 0 : Math.min(faces.length - 1, 2 * at - 1);
-      requestAnimationFrame(() => { cur = start; track.scrollLeft = start * track.clientWidth; update(); });
+      // start on the page the book is open at, without animating there
+      stack.classList.add("no-anim");
+      goTo(at === 0 ? 0 : Math.min(N - 1, 2 * at - 1));
+      requestAnimationFrame(() => requestAnimationFrame(() => stack.classList.remove("no-anim")));
       overlay.querySelector(".ppv-close").focus();
     };
     const zoom = root.querySelector("[data-pp-zoom]");
