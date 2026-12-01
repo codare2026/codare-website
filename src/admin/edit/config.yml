@@ -544,7 +544,7 @@ collections:
               - { label: 大洋名稱, name: ocean, widget: string, hint: 例如 太平洋 }
               - { label: 主題名稱, name: name, widget: string, hint: 例如 日常好好吃 }
               - { label: 一句話說明, name: desc, widget: string }
-              - { label: 大洋小故事, name: story, widget: text, hint: 顯示在這片海的頁面上，說明為什麼這個主題配這片海 }
+              - { label: 大洋小故事, name: story, widget: text, required: false, hint: 目前網站上不顯示，留著備用 }
               - { label: 英文代稱, name: slug, widget: hidden }
       - name: site
         label: 聯絡方式與社群

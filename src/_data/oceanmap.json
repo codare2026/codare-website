@@ -1,8 +1,9 @@
 {
-  "_note": "Where each port sits on the sea map image (src/assets/img/ocean/seamap.webp, 2000 x 1200 px) and each ocean's colours. Keyed by topic slug.",
+  "_note": "Where each port sits on the sea map image (src/assets/img/ocean/seamap.webp, 2000 x 1200 px) and each ocean's colours. Keyed by topic slug. 'sea' is the boat's sea-lane network (points on water, joined by lanes) so it sails around land; each ocean's 'node' is the lane point next to its port.",
   "taiwan": {
     "x": 1616,
-    "y": 535
+    "y": 535,
+    "node": "TW"
   },
   "oceans": {
     "daily": {
@@ -10,7 +11,8 @@
       "y": 610,
       "color": "#8FD8CF",
       "deep": "#2D9C93",
-      "icon": "daily"
+      "icon": "daily",
+      "node": "PAC"
     },
     "body": {
       "x": 1040,
@@ -18,14 +20,16 @@
       "color": "#DFF3F8",
       "deep": "#3E8EA8",
       "icon": "body",
-      "layout": "side"
+      "layout": "side",
+      "node": "ARC"
     },
     "sport": {
       "x": 700,
       "y": 500,
       "color": "#6EC6C8",
       "deep": "#1F7F86",
-      "icon": "sport"
+      "icon": "sport",
+      "node": "ATL"
     },
     "supplement": {
       "x": 1090,
@@ -33,16 +37,224 @@
       "color": "#D3DDF5",
       "deep": "#3B5BA6",
       "icon": "supplement",
-      "layout": "side"
+      "layout": "side",
+      "node": "SOU"
     },
     "culture": {
       "x": 1370,
       "y": 690,
       "color": "#F7D9C2",
       "deep": "#C0713C",
-      "icon": "culture"
+      "icon": "culture",
+      "node": "IND"
     }
   },
   "width": 2000,
-  "height": 1200
+  "height": 1200,
+  "sea": {
+    "nodes": {
+      "TW": [
+        1616,
+        535
+      ],
+      "PAC": [
+        1760,
+        560
+      ],
+      "SCS1": [
+        1580,
+        575
+      ],
+      "SCS2": [
+        1540,
+        665
+      ],
+      "MALS": [
+        1512,
+        690
+      ],
+      "MALM": [
+        1490,
+        678
+      ],
+      "MALN": [
+        1470,
+        656
+      ],
+      "AND": [
+        1445,
+        635
+      ],
+      "IND": [
+        1390,
+        680
+      ],
+      "INDS": [
+        1260,
+        860
+      ],
+      "SOU": [
+        1110,
+        990
+      ],
+      "CAPEE": [
+        1230,
+        925
+      ],
+      "CAPE": [
+        1060,
+        960
+      ],
+      "ATLS": [
+        900,
+        800
+      ],
+      "ATL": [
+        760,
+        600
+      ],
+      "ATLN": [
+        800,
+        357
+      ],
+      "NOR": [
+        914,
+        214
+      ],
+      "ARC": [
+        1000,
+        110
+      ],
+      "JPE": [
+        1780,
+        480
+      ],
+      "KAM": [
+        1900,
+        310
+      ],
+      "BER": [
+        1985,
+        200
+      ],
+      "SIB": [
+        1850,
+        100
+      ],
+      "SIB2": [
+        1500,
+        95
+      ],
+      "SIB3": [
+        1250,
+        100
+      ]
+    },
+    "edges": [
+      [
+        "TW",
+        "PAC"
+      ],
+      [
+        "TW",
+        "SCS1"
+      ],
+      [
+        "TW",
+        "JPE"
+      ],
+      [
+        "PAC",
+        "JPE"
+      ],
+      [
+        "SCS1",
+        "SCS2"
+      ],
+      [
+        "SCS2",
+        "MALS"
+      ],
+      [
+        "MALS",
+        "MALM"
+      ],
+      [
+        "MALM",
+        "MALN"
+      ],
+      [
+        "MALN",
+        "AND"
+      ],
+      [
+        "AND",
+        "IND"
+      ],
+      [
+        "IND",
+        "INDS"
+      ],
+      [
+        "INDS",
+        "SOU"
+      ],
+      [
+        "INDS",
+        "CAPEE"
+      ],
+      [
+        "CAPEE",
+        "CAPE"
+      ],
+      [
+        "SOU",
+        "CAPE"
+      ],
+      [
+        "CAPE",
+        "ATLS"
+      ],
+      [
+        "ATLS",
+        "ATL"
+      ],
+      [
+        "ATL",
+        "ATLN"
+      ],
+      [
+        "ATLN",
+        "NOR"
+      ],
+      [
+        "NOR",
+        "ARC"
+      ],
+      [
+        "JPE",
+        "KAM"
+      ],
+      [
+        "KAM",
+        "BER"
+      ],
+      [
+        "BER",
+        "SIB"
+      ],
+      [
+        "SIB",
+        "SIB2"
+      ],
+      [
+        "SIB2",
+        "SIB3"
+      ],
+      [
+        "SIB3",
+        "ARC"
+      ]
+    ]
+  }
 }

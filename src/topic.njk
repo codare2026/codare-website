@@ -23,24 +23,35 @@ eleventyComputed:
         <p class="ocean-head-desc">{{ topic.desc }}</p>
       </div>
     </div>
-    {% if topic.story %}<p class="ocean-story reveal">{{ topic.story }}</p>{% endif %}
   </div>
 </section>
 
 <section class="section section-tight">
   <div class="container">
     {% if list.length %}
-    <div class="harbor" data-harbor style="--c: {{ o.color }}; --d: {{ o.deep }};">
-      <div class="harbor-ports">
-        {%- for item in list | reverse %}
-        <a class="port{% if item.date | isNew %} is-new{% endif %}" href="{{ item.url }}" data-sail data-dock-title="{{ topic.ocean }}・{{ item | portName }}" data-dock-sub="{{ item.data.title }}">
-          <span class="port-flag" aria-hidden="true"><svg viewBox="0 0 32 40" fill="none" stroke="#3A3A36" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 38V4"/><path d="M8 5h18l-5 7 5 7H8" fill="{{ o.color }}"/></svg></span>
-          <span class="port-name">{{ item | portName }}{% if item.date | isNew %}<i class="port-new">NEW</i>{% endif %}</span>
-          <span class="port-title">{{ item.data.title }}</span>
-        </a>
-        {%- endfor %}
+    <div class="harbor" style="--c: {{ o.color }}; --d: {{ o.deep }};">
+      <div class="harbor-quay">
+        <svg class="harbor-lighthouse" viewBox="0 0 48 72" aria-hidden="true" fill="none" stroke="#3A3A36" stroke-width="2.4" stroke-linejoin="round">
+          <path d="M12 8 24 2l12 6" fill="var(--d)"/><path d="M15 8h18v10H15Z" fill="#FFF4C9"/><path d="M8 13h6M34 13h6" stroke="#F2C14E" stroke-linecap="round"/>
+          <path d="M16 18h16l4 50H12Z" fill="#fff"/><path d="M15 32h18l1 10H14ZM13.2 54h21.6l.8 9H12.4Z" fill="#F4B6A3"/><path d="M21 68v-8h6v8"/>
+        </svg>
+        <div class="harbor-sign">
+          <b>{{ topic.ocean }}港區</b>
+          <small>{{ list.length }} {{ pages.home.oceans.count_unit }}</small>
+        </div>
       </div>
-      <div class="boat boat-harbor" data-boat aria-hidden="true">{% include "boat.njk" %}</div>
+      <ol class="pier">
+        {%- for item in list | reverse %}
+        <li class="berth">
+          <span class="bollard" aria-hidden="true"></span>
+          <a class="berth-sign{% if item.date | isNew %} is-new{% endif %}" href="{{ item.url }}">
+            <span class="berth-no">{{ loop.index }} 號碼頭</span>
+            <span class="port-name">{{ item | portName }}{% if item.date | isNew %}<i class="port-new">NEW</i>{% endif %}</span>
+            <span class="port-title">{{ item.data.title }}</span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ol>
     </div>
     {% else %}
     <div class="harbor harbor-building" style="--c: {{ o.color }}; --d: {{ o.deep }};">
@@ -64,5 +75,3 @@ eleventyComputed:
   </div>
 </section>
 
-{% include "dock.njk" %}
-<script src="/assets/js/ocean.js" defer></script>
