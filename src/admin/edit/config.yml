@@ -557,7 +557,6 @@ collections:
               - { label: 確認信已重寄, name: resent, widget: string }
               - { label: 確認連結過期, name: link_expired, widget: string }
               - { label: 確認連結失敗, name: link_error, widget: string }
-          - { label: 下方小字, name: note, widget: text }
 
       - name: member
         label: 航海護照・我的航海圖（登入後）
