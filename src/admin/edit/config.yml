@@ -246,17 +246,6 @@ collections:
               - { label: 還沒有文章時的文字, name: building, widget: string }
               - { label: 還沒有文章時的插畫對話框, name: building_bubble, widget: string }
               - { label: 海的頁面・港口小卡的按鈕, name: card_button, widget: string }
-          - label: 航海護照區
-            name: passport
-            widget: object
-            collapsed: true
-            fields:
-              - { label: 英文小標, name: en, widget: string }
-              - { label: 標題, name: title, widget: string }
-              - { label: 副標, name: sub, widget: string }
-              - { label: 說明, name: text, widget: text }
-              - { label: 標籤, name: soon, widget: string, hint: 例如 即將開航 }
-              - { label: 按鈕文字, name: button, widget: string }
           - label: 最新靠港區
             name: latest
             widget: object

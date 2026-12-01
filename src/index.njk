@@ -60,21 +60,6 @@ eleventyComputed:
   </div>
 </section>
 
-<section class="section section-alt">
-  {{ ui.wave("#FDF3E4", true) }}
-  <div class="container passport-band">
-    <div class="reveal">{% include "passport.njk" %}</div>
-    <div class="passport-text reveal">
-      <p class="eyebrow">{{ H.passport.en }}</p>
-      <h2>{{ H.passport.title }} <span class="tag">{{ H.passport.soon }}</span></h2>
-      <p class="passport-sub">{{ H.passport.sub }}</p>
-      <p>{{ H.passport.text }}</p>
-      <div class="btn-row"><a class="btn btn-primary" href="/login/#signup">{{ H.passport.button }} <span class="arrow" aria-hidden="true">›</span></a></div>
-    </div>
-  </div>
-  {{ ui.wave("#FFFAF2") }}
-</section>
-
 <section class="section">
   <div class="container">
     {{ ui.heading(H.latest.en, H.latest.title, H.latest.sub) }}
@@ -107,4 +92,3 @@ eleventyComputed:
 
 {% include "dock.njk" %}
 <script src="/assets/js/ocean.js?v={{ build.v }}" defer></script>
-<script src="/assets/js/passport.js?v={{ build.v }}" defer></script>
