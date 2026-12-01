@@ -4,7 +4,7 @@
     "description": "口袋營養獅由一群碩士級營養師組成，分享實用、好懂的營養知識，陪你找回屬於自己的健康節奏。"
   },
   "hero": {
-    "title": "吃懂每一餐，航向五大洋",
+    "title": "不說教的營養學，陪你一點一滴慢慢懂",
     "sub": "跟著四位營養師出航，一港一港，把營養知識收進口袋。",
     "explore": "開始探索",
     "passport": "開通航海護照",
@@ -16,7 +16,8 @@
     "sub": "每一片海，都是一個營養主題",
     "count_unit": "個港口",
     "building": "港口建設中",
-    "building_bubble": "這片海的港口快蓋好了！"
+    "building_bubble": "這片海的港口快蓋好了！",
+    "card_button": "進港閱讀"
   },
   "passport": {
     "en": "SAILING PASSPORT",

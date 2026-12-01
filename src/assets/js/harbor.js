@@ -51,6 +51,22 @@
         }
       });
     };
+    // Tap a port: show its preview card under the map instead of leaving right away
+    const cards = tags.map((t) => document.getElementById(t.dataset.card));
+    const pick = (i) => {
+      tags.forEach((t, k) => t.classList.toggle("is-active", k === i));
+      cards.forEach((c, k) => { if (c) c.hidden = k !== i; });
+    };
+    tags.forEach((t, i) => t.addEventListener("click", (e) => {
+      if (!cards[i] || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      pick(i);
+      const r = cards[i].getBoundingClientRect();
+      if (r.bottom > innerHeight) cards[i].scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }));
+    dots.forEach((d, i) => d.addEventListener("click", () => pick(i)));
+    pick(tags.length - 1); // newest port first
+
     layout();
     if (document.fonts) document.fonts.ready.then(layout);
     new ResizeObserver(layout).observe(map);

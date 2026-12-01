@@ -245,6 +245,7 @@ collections:
               - { label: 港口數單位, name: count_unit, widget: string, hint: 例如「個港口」→ 顯示成「3 個港口」 }
               - { label: 還沒有文章時的文字, name: building, widget: string }
               - { label: 還沒有文章時的插畫對話框, name: building_bubble, widget: string }
+              - { label: 海的頁面・港口小卡的按鈕, name: card_button, widget: string }
           - label: 航海護照區
             name: passport
             widget: object

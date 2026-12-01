@@ -40,7 +40,7 @@ eleventyComputed:
       </svg>
       {%- for item in list | reverse %}{% set p = hp.ports[loop.index0] %}
       <span class="harbor-dot" style="--x: {{ p.dx }}%; --y: {{ p.dy }}%;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.5V21M7 11h10M4.5 14.5A7.5 7.5 0 0 0 12 21a7.5 7.5 0 0 0 7.5-6.5"/></svg></span>
-      <a class="harbor-tag{% if item.date | isNew %} is-new{% endif %}" href="{{ item.url }}" style="--x: {{ p.tx }}%; --y: {{ p.ty }}%;">
+      <a class="harbor-tag{% if item.date | isNew %} is-new{% endif %}" href="{{ item.url }}" data-card="port-card-{{ loop.index }}" style="--x: {{ p.tx }}%; --y: {{ p.ty }}%;">
         <b>{{ item | portName }}{% if item.date | isNew %}<i class="port-new">NEW</i>{% endif %}</b>
         <small>{{ item.data.title }}</small>
       </a>
@@ -48,6 +48,18 @@ eleventyComputed:
       {%- if not list.length %}<p class="harbor-building-badge">🚧 {{ pages.home.oceans.building }}</p>{% endif %}
     </div>
     </div>
+    {%- if list.length %}
+    <div class="port-cards" aria-live="polite">
+      {%- for item in list | reverse %}
+      <article class="port-card" id="port-card-{{ loop.index }}" style="--c: {{ o.color }}; --d: {{ o.deep }};"{% if not loop.last %} hidden{% endif %}>
+        <p class="port-card-name">⚓ {{ item | portName }}{% if item.date | isNew %}<i class="port-new">NEW</i>{% endif %}</p>
+        <h2 class="port-card-title">{{ item.data.title }}</h2>
+        {% if item.data.excerpt %}<p class="port-card-excerpt">{{ item.data.excerpt }}</p>{% endif %}
+        <a class="btn btn-primary port-card-go" href="{{ item.url }}">{{ pages.home.oceans.card_button }} →</a>
+      </article>
+      {%- endfor %}
+    </div>
+    {%- endif %}
 
     <nav class="chips reveal ocean-chips" aria-label="五大洋">
       <a class="chip" href="/articles/">{{ pages.articles.all_chip }}</a>
