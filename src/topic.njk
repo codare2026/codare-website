@@ -28,37 +28,26 @@ eleventyComputed:
 
 <section class="section section-tight">
   <div class="container">
-    {% if list.length %}
-    <div class="harbor" style="--c: {{ o.color }}; --d: {{ o.deep }};">
-      <div class="harbor-quay">
-        <svg class="harbor-lighthouse" viewBox="0 0 48 72" aria-hidden="true" fill="none" stroke="#3A3A36" stroke-width="2.4" stroke-linejoin="round">
-          <path d="M12 8 24 2l12 6" fill="var(--d)"/><path d="M15 8h18v10H15Z" fill="#FFF4C9"/><path d="M8 13h6M34 13h6" stroke="#F2C14E" stroke-linecap="round"/>
-          <path d="M16 18h16l4 50H12Z" fill="#fff"/><path d="M15 32h18l1 10H14ZM13.2 54h21.6l.8 9H12.4Z" fill="#F4B6A3"/><path d="M21 68v-8h6v8"/>
-        </svg>
-        <div class="harbor-sign">
-          <b>{{ topic.ocean }}港區</b>
-          <small>{{ list.length }} {{ pages.home.oceans.count_unit }}</small>
-        </div>
-      </div>
-      <ol class="pier">
-        {%- for item in list | reverse %}
-        <li class="berth">
-          <span class="bollard" aria-hidden="true"></span>
-          <a class="berth-sign{% if item.date | isNew %} is-new{% endif %}" href="{{ item.url }}">
-            <span class="berth-no">{{ loop.index }} 號碼頭</span>
-            <span class="port-name">{{ item | portName }}{% if item.date | isNew %}<i class="port-new">NEW</i>{% endif %}</span>
-            <span class="port-title">{{ item.data.title }}</span>
-          </a>
-        </li>
-        {%- endfor %}
-      </ol>
+    {%- set hv = o.harbor.view %}
+    {%- set hp = o.harbor | harborPorts(list.length) %}
+    <div class="harbor-scroll">
+    <div class="harbor-map{% if not list.length %} is-building{% endif %}" style="--c: {{ o.color }}; --d: {{ o.deep }}; aspect-ratio: {{ hv[2] }} / {{ hv[3] }};">
+      <img class="harbor-map-img" src="/assets/img/ocean/seamap.webp" alt="{{ topic.ocean }}沿岸的港口地圖" decoding="async"
+           style="width: {{ 2000 / hv[2] * 100 }}%; left: {{ -hv[0] / hv[2] * 100 }}%; top: {{ -hv[1] / hv[3] * 100 }}%;">
+      <svg class="harbor-lines" viewBox="{{ hv | join(' ') }}" preserveAspectRatio="none" aria-hidden="true">
+        <polyline class="harbor-route" points="{{ hp.line }}"/>
+        {%- for p in hp.ports %}<line class="harbor-leader" x1="{{ p.x }}" y1="{{ p.y }}" x2="{{ p.lx }}" y2="{{ p.ly }}"/>{% endfor %}
+      </svg>
+      {%- for item in list | reverse %}{% set p = hp.ports[loop.index0] %}
+      <span class="harbor-dot" style="--x: {{ p.dx }}%; --y: {{ p.dy }}%;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.5V21M7 11h10M4.5 14.5A7.5 7.5 0 0 0 12 21a7.5 7.5 0 0 0 7.5-6.5"/></svg></span>
+      <a class="harbor-tag{% if item.date | isNew %} is-new{% endif %}" href="{{ item.url }}" style="--x: {{ p.tx }}%; --y: {{ p.ty }}%;">
+        <b>{{ item | portName }}{% if item.date | isNew %}<i class="port-new">NEW</i>{% endif %}</b>
+        <small>{{ item.data.title }}</small>
+      </a>
+      {%- endfor %}
+      {%- if not list.length %}<p class="harbor-building-badge">🚧 {{ pages.home.oceans.building }}</p>{% endif %}
     </div>
-    {% else %}
-    <div class="harbor harbor-building" style="--c: {{ o.color }}; --d: {{ o.deep }};">
-      {{ ui.buddy("/assets/img/member2.png", pages.home.oceans.building_bubble, "left") }}
-      <p class="harbor-building-text">🚧 {{ pages.home.oceans.building }}</p>
     </div>
-    {% endif %}
 
     <nav class="chips reveal ocean-chips" aria-label="五大洋">
       <a class="chip" href="/articles/">{{ pages.articles.all_chip }}</a>
@@ -75,3 +64,4 @@ eleventyComputed:
   </div>
 </section>
 
+<script src="/assets/js/harbor.js" defer></script>

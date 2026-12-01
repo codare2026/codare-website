@@ -68,6 +68,38 @@ export default function (eleventyConfig) {
     return title.length > 10 ? title.slice(0, 10) + "…" : title;
   });
   // The next port in the same ocean (oldest to newest, wrapping round); null if it's the only one
+  // Ocean page map: spread `count` ports evenly along the coast line and pull each label out to sea.
+  // Returns map-pixel and percentage positions for the dot, the label and the leader line.
+  eleventyConfig.addFilter("harborPorts", (h, count) => {
+    const [vx, vy, vw, vh] = h.view;
+    const pts = h.coast;
+    const lens = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+    const total = lens.reduce((a, b) => a + b, 0);
+    const at = (dist) => {
+      for (let i = 0; i < lens.length; i++) {
+        if (dist <= lens[i] || i === lens.length - 1) {
+          const k = lens[i] ? Math.min(1, dist / lens[i]) : 0;
+          return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k];
+        }
+        dist -= lens[i];
+      }
+      return pts[0];
+    };
+    const pct = (x, y) => ({ px: ((x - vx) / vw) * 100, py: ((y - vy) / vh) * 100 });
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const ports = [];
+    for (let i = 0; i < count; i++) {
+      const [x, y] = at((total * (i + 0.5)) / count);
+      const dx = h.sea[0] - x, dy = h.sea[1] - y, n = Math.hypot(dx, dy) || 1;
+      const reach = Math.min(n * 0.85, (i % 2 ? 110 : 62) * (vw / 400));
+      const lx = clamp(x + (dx / n) * reach, vx + vw * 0.16, vx + vw * 0.84);
+      const ly = clamp(y + (dy / n) * reach, vy + vh * 0.12, vy + vh * 0.88);
+      const dot = pct(x, y), tag = pct(lx, ly);
+      ports.push({ x, y, lx, ly, dx: dot.px, dy: dot.py, tx: tag.px, ty: tag.py });
+    }
+    return { ports, line: pts.map((p) => p.join(",")).join(" ") };
+  });
+
   eleventyConfig.addFilter("nextPort", (items = [], url, topic) => {
     const sameOcean = items.filter((i) => i.data.topic === topic).sort((x, y) => x.date - y.date);
     if (sameOcean.length < 2) return null;

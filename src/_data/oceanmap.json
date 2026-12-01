@@ -1,5 +1,5 @@
 {
-  "_note": "Where each port sits on the sea map image (src/assets/img/ocean/seamap.webp, 2000 x 1200 px) and each ocean's colours. Keyed by topic slug. 'sea' is the boat's sea-lane network (points on water, joined by lanes) so it sails around land; each ocean's 'node' is the lane point next to its port.",
+  "_note": "Where each port sits on the sea map image (src/assets/img/ocean/seamap.webp, 2000 x 1200 px) and each ocean's colours. Keyed by topic slug. 'sea' is the boat's sea-lane network (points on water, joined by lanes) so it sails around land; each ocean's 'node' is the lane point next to its port. 'harbor' is each ocean page's zoomed map: view = [x, y, width, height] of the map shown, coast = points just offshore along the coast where that ocean's ports are spread out, sea = open water the port labels are pulled towards.",
   "taiwan": {
     "x": 1616,
     "y": 535,
@@ -12,7 +12,41 @@
       "color": "#8FD8CF",
       "deep": "#2D9C93",
       "icon": "daily",
-      "node": "PAC"
+      "node": "PAC",
+      "harbor": {
+        "view": [
+          1560,
+          330,
+          400,
+          300
+        ],
+        "coast": [
+          [
+            1650,
+            605
+          ],
+          [
+            1641,
+            530
+          ],
+          [
+            1690,
+            500
+          ],
+          [
+            1745,
+            450
+          ],
+          [
+            1785,
+            388
+          ]
+        ],
+        "sea": [
+          1860,
+          500
+        ]
+      }
     },
     "body": {
       "x": 1040,
@@ -21,7 +55,41 @@
       "deep": "#3E8EA8",
       "icon": "body",
       "layout": "side",
-      "node": "ARC"
+      "node": "ARC",
+      "harbor": {
+        "view": [
+          860,
+          60,
+          480,
+          240
+        ],
+        "coast": [
+          [
+            965,
+            255
+          ],
+          [
+            1000,
+            195
+          ],
+          [
+            1080,
+            175
+          ],
+          [
+            1160,
+            195
+          ],
+          [
+            1225,
+            210
+          ]
+        ],
+        "sea": [
+          1100,
+          95
+        ]
+      }
     },
     "sport": {
       "x": 700,
@@ -29,7 +97,41 @@
       "color": "#6EC6C8",
       "deep": "#1F7F86",
       "icon": "sport",
-      "node": "ATL"
+      "node": "ATL",
+      "harbor": {
+        "view": [
+          400,
+          330,
+          480,
+          360
+        ],
+        "coast": [
+          [
+            600,
+            410
+          ],
+          [
+            530,
+            440
+          ],
+          [
+            500,
+            500
+          ],
+          [
+            620,
+            600
+          ],
+          [
+            690,
+            655
+          ]
+        ],
+        "sea": [
+          740,
+          500
+        ]
+      }
     },
     "supplement": {
       "x": 1090,
@@ -38,7 +140,45 @@
       "deep": "#3B5BA6",
       "icon": "supplement",
       "layout": "side",
-      "node": "SOU"
+      "node": "SOU",
+      "harbor": {
+        "view": [
+          860,
+          830,
+          520,
+          290
+        ],
+        "coast": [
+          [
+            900,
+            1060
+          ],
+          [
+            990,
+            1058
+          ],
+          [
+            1080,
+            1045
+          ],
+          [
+            1180,
+            1025
+          ],
+          [
+            1260,
+            1035
+          ],
+          [
+            1340,
+            1055
+          ]
+        ],
+        "sea": [
+          1120,
+          930
+        ]
+      }
     },
     "culture": {
       "x": 1370,
@@ -46,7 +186,45 @@
       "color": "#F7D9C2",
       "deep": "#C0713C",
       "icon": "culture",
-      "node": "IND"
+      "node": "IND",
+      "harbor": {
+        "view": [
+          1120,
+          520,
+          400,
+          300
+        ],
+        "coast": [
+          [
+            1215,
+            720
+          ],
+          [
+            1240,
+            615
+          ],
+          [
+            1300,
+            560
+          ],
+          [
+            1335,
+            640
+          ],
+          [
+            1395,
+            620
+          ],
+          [
+            1430,
+            710
+          ]
+        ],
+        "sea": [
+          1330,
+          730
+        ]
+      }
     }
   },
   "width": 2000,
