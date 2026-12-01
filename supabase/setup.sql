@@ -113,6 +113,8 @@ drop policy if exists "ports: public read" on public.ports;
 create policy "ports: public read" on public.ports for select to anon, authenticated using (true);
 revoke all on public.ports from anon, authenticated;
 grant select on public.ports to anon, authenticated;
+-- 部署時的同步程式（service_role）要能寫入港口清單
+grant select, insert, update on public.ports to service_role;
 
 -- ② 章
 create table if not exists public.stamps (
