@@ -10,6 +10,10 @@ if (!url || !key) {
   process.exit(0);
 }
 
+if (!key.startsWith("eyJ") && !key.startsWith("sb_secret_")) {
+  console.log("::warning title=sync-ports key::SUPABASE_SERVICE_ROLE_KEY does not look like a service_role key (it should start with eyJ)");
+}
+
 const ports = JSON.parse(await readFile(new URL("../_site/ports.json", import.meta.url), "utf8"))
   .filter((p) => p.slug && p.ocean)
   .map((p) => ({ ...p, updated_at: new Date().toISOString() }));
@@ -25,7 +29,9 @@ const res = await fetch(`${url}/rest/v1/ports?on_conflict=slug`, {
   body: JSON.stringify(ports),
 });
 if (!res.ok) {
-  console.error(`sync-ports: Supabase answered ${res.status}: ${await res.text()}`);
+  // ::warning:: shows up as an annotation on the workflow run
+  const body = (await res.text()).replace(/\s+/g, " ").slice(0, 300);
+  console.log(`::warning title=sync-ports failed::Supabase answered ${res.status}: ${body}`);
   process.exit(1);
 }
 console.log(`sync-ports: ${ports.length} ports synced`);

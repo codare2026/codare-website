@@ -35,6 +35,8 @@ jobs:
         env:
           PATH_PREFIX: ${{ steps.pages.outputs.base_path }}/
       - name: Sync ports to Supabase
+        # A sync problem must never stop the site from going live
+        continue-on-error: true
         run: node scripts/sync-ports.mjs
         env:
           SUPABASE_URL: https://iqfnbwyjehwdbxptquyr.supabase.co
