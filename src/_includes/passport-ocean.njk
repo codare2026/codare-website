@@ -1,0 +1,13 @@
+{#- One ocean page of the passport; expects `t` (a topic) and `slots` in scope -#}
+{%- set o = oceanmap.oceans[t.slug] -%}
+  {%- set ports = collections.articles | where("topic", t.slug) | limit(slots) -%}
+  <div class="pp-page pp-ocean" style="--c: {{ o.color }}; --d: {{ o.deep }};">
+    <p class="pp-ocean-name"><span class="pp-ocean-icon" aria-hidden="true">{% include "ocean-icon.njk" %}</span>{{ t.ocean }}</p>
+    <p class="pp-ocean-topic">{{ t.name }}</p>
+    <div class="pp-stamps">
+      {%- for item in ports %}
+      <span class="pp-stamp" style="--r: {{ (loop.index * 37) % 24 - 12 }}deg;"><b>{{ item | portName }}</b><small>{{ item.date | dateDot }}</small></span>
+      {%- endfor %}
+      {%- for i in range(ports.length, slots) %}<span class="pp-stamp is-empty"></span>{% endfor %}
+    </div>
+  </div>

@@ -1,50 +1,17 @@
-{#- World sea map: five ocean zones, one main port per ocean, and the boat.
-    Positions come from _data/oceanmap.json (SVG units, viewBox 1200 x 720);
-    the HTML ports and boat sit on top of the SVG in percentages.
-    Needs: topics, oceanmap, collections.articles, ui (macros). -#}
+{#- World sea map: the illustrated map image, one main port per ocean on top,
+    and the boat. Port positions are pixels on the map image, from
+    _data/oceanmap.json; they're placed in percentages so the map can scale.
+    Needs: topics, oceanmap, collections.articles. -#}
+{%- set W = oceanmap.width -%}{%- set Hh = oceanmap.height -%}
 <div class="seamap-scroll" data-seamap-scroll>
-  <div class="seamap" data-seamap>
-    <svg class="seamap-art" viewBox="0 0 1200 720" aria-hidden="true">
-      <defs>
-        <pattern id="sea-ripples" width="90" height="46" patternUnits="userSpaceOnUse">
-          <path d="M8 24c8-6 16-6 24 0s16 6 24 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
-        </pattern>
-      </defs>
-      <rect width="1200" height="720" rx="36" fill="#CDEEE9"/>
-      <rect width="1200" height="720" rx="36" fill="url(#sea-ripples)"/>
-      {%- for t in topics.topics %}{% set o = oceanmap.oceans[t.slug] %}{% if o %}
-      <ellipse class="sea-zone" cx="{{ o.zx or o.x }}" cy="{{ o.zy or o.y }}" rx="{{ o.rx }}" ry="{{ o.ry }}" fill="{{ o.color }}"/>
-      {%- endif %}{% endfor %}
-      <g class="land" fill="#FFF6E4" stroke="#3A3A36" stroke-width="3" stroke-linejoin="round">
-        <g transform="translate(72 73) scale(.88) translate(0 30)">
-          <path d="M70 110C120 80 230 85 260 120 275 150 250 180 235 200 270 230 285 300 265 360 250 420 215 500 170 520 140 530 120 480 110 430 95 370 70 330 80 280 88 240 60 220 62 190 64 160 50 130 70 110Z"/>
-          <path d="M270 110C330 70 470 60 560 80 630 95 690 120 700 170 705 210 680 250 650 265 640 300 620 330 600 360 585 385 560 390 545 370 530 350 520 330 500 330 480 345 460 380 440 410 425 425 410 410 405 385 398 350 380 330 350 320 320 312 300 280 285 250 270 220 255 190 260 160 262 140 258 125 270 110Z"/>
-          <path d="M660 470C700 440 780 440 815 470 840 495 830 540 795 555 760 568 700 565 675 545 650 525 640 495 660 470Z"/>
-          <path d="M900 120C950 90 1040 95 1065 130 1085 165 1060 200 1035 225 1015 245 1010 275 990 300 975 318 955 320 945 300 935 275 915 255 900 230 880 200 870 150 900 120Z"/>
-          <path d="M975 345C1005 335 1040 350 1050 385 1060 425 1040 470 1020 510 1005 540 990 560 980 545 970 520 975 480 965 450 955 415 950 365 975 345Z"/>
-        </g>
-        <path fill="#FBFEFF" d="M150 690C320 664 500 676 600 668 760 658 950 676 1060 688 1062 700 1062 712 1060 720H150C148 712 148 700 150 690Z"/>
-        <ellipse cx="{{ oceanmap.taiwan.x }}" cy="{{ oceanmap.taiwan.y }}" rx="7" ry="14" transform="rotate(18 {{ oceanmap.taiwan.x }} {{ oceanmap.taiwan.y }})" fill="#F7C9B6"/>
-      </g>
-      <g class="land-dots" fill="#3A3A36" opacity=".18">
-        <circle cx="170" cy="300" r="4"/><circle cx="420" cy="200" r="4"/><circle cx="560" cy="170" r="4"/><circle cx="980" cy="210" r="4"/><circle cx="740" cy="520" r="4"/>
-      </g>
-      <g class="compass" transform="translate(78 612)" fill="none" stroke="#3A3A36" stroke-width="2.4" stroke-linejoin="round">
-        <circle r="34" fill="#FFFDF7"/><path d="M0-28 7 0 0 28-7 0Z" fill="#F4B6A3"/><path d="M-28 0 0-6 28 0 0 6Z" fill="#fff"/>
-        <text y="-40" text-anchor="middle" stroke="none" fill="#3A3A36" font-size="14" font-family="Quicksand, sans-serif" font-weight="700">N</text>
-      </g>
-      <g class="whale" transform="translate(560 445)" fill="#7FB6E0" stroke="#3A3A36" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-        <path d="M-30 4c0-14 16-22 32-18 12 3 18 12 18 12l10-8-2 14 10 2-14 6s-8 14-26 12C-20 22-30 16-30 4Z"/>
-        <circle cx="-14" cy="0" r="2" fill="#3A3A36" stroke="none"/>
-        <path d="M-6-20c0-8 4-12 4-12M-6-20c-4-6-10-8-10-8M-6-20c4-6 10-6 10-6" fill="none" stroke="#fff" stroke-width="2.6"/>
-      </g>
-      <text class="taiwan-label" x="{{ oceanmap.taiwan.x + 16 }}" y="{{ oceanmap.taiwan.y + 6 }}">台灣</text>
-    </svg>
+  <div class="seamap" data-seamap style="aspect-ratio: {{ W }} / {{ Hh }};">
+    <img class="seamap-img" src="/assets/img/ocean/seamap.webp" width="{{ W }}" height="{{ Hh }}" alt="口袋營養獅的五大洋海圖" decoding="async">
+    <span class="taiwan-label" style="--x: {{ oceanmap.taiwan.x / W * 100 }}%; --y: {{ oceanmap.taiwan.y / Hh * 100 }}%;">台灣</span>
 
     {%- for t in topics.topics %}{% set o = oceanmap.oceans[t.slug] %}{% if o %}
     {%- set count = (collections.articles | where("topic", t.slug)).length %}
     <a class="port-main{% if not count %} is-building{% endif %}{% if o.layout == 'side' %} is-side{% endif %}" href="/topics/{{ t.slug }}/" data-sail data-dock-title="{{ t.ocean }}" data-dock-sub="{{ t.name }}"
-       style="--x: {{ o.x / 12 }}%; --y: {{ o.y / 7.2 }}%; --c: {{ o.color }}; --d: {{ o.deep }};">
+       style="--x: {{ o.x / W * 100 }}%; --y: {{ o.y / Hh * 100 }}%; --c: {{ o.color }}; --d: {{ o.deep }};">
       <span class="port-pin" aria-hidden="true">{% include "ocean-icon.njk" %}</span>
       <span class="port-label">
         <b>{{ t.ocean }}</b>
@@ -54,7 +21,7 @@
     </a>
     {%- endif %}{% endfor %}
 
-    <div class="boat" data-boat style="--x: {{ oceanmap.taiwan.x / 12 }}%; --y: {{ oceanmap.taiwan.y / 7.2 }}%;" aria-hidden="true">
+    <div class="boat" data-boat style="--x: {{ oceanmap.taiwan.x / W * 100 }}%; --y: {{ oceanmap.taiwan.y / Hh * 100 }}%;" aria-hidden="true">
       {% include "boat.njk" %}
     </div>
   </div>

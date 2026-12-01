@@ -63,19 +63,7 @@ eleventyComputed:
 <section class="section section-alt">
   {{ ui.wave("#FDF3E4", true) }}
   <div class="container passport-band">
-    <div class="passport-sample reveal" aria-hidden="true">
-      <div class="passport-cover">
-        <img src="/assets/img/seal.png" alt="">
-        <p class="passport-cover-title">航海護照</p>
-        <p class="passport-cover-en">SAILING PASSPORT</p>
-        <p class="passport-cover-no">No. CD-0001</p>
-      </div>
-      <div class="passport-page">
-        {%- for t in topics.topics %}{% set o = oceanmap.oceans[t.slug] %}
-        <span class="stamp{% if loop.index > 3 %} is-empty{% endif %}" style="--c: {{ o.color }}; --d: {{ o.deep }}; --r: {{ [-12, 8, -4, 14, -8][loop.index0] }}deg;">{{ t.ocean }}</span>
-        {%- endfor %}
-      </div>
-    </div>
+    <div class="reveal">{% include "passport.njk" %}</div>
     <div class="passport-text reveal">
       <p class="eyebrow">{{ H.passport.en }}</p>
       <h2>{{ H.passport.title }} <span class="tag">{{ H.passport.soon }}</span></h2>
@@ -119,3 +107,4 @@ eleventyComputed:
 
 {% include "dock.njk" %}
 <script src="/assets/js/ocean.js" defer></script>
+<script src="/assets/js/passport.js" defer></script>

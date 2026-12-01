@@ -1,0 +1,66 @@
+{#- 航海護照 flip-book. Each leaf has a front (right-hand page) and a back (left-hand page once turned).
+    On the home page it's a sample filled with the real ports; phase 2 fills it with a member's own stamps.
+    Needs: topics, oceanmap, collections.articles, pages.home.passport. -#}
+{%- set P = pages.home.passport -%}
+{%- set T = topics.topics -%}
+{%- set slots = 9 -%}
+
+
+<div class="passport" data-passport>
+  <div class="pp-book is-closed" data-pp-book>
+    <div class="pp-leaf" data-pp-leaf>
+      <div class="pp-face pp-front"><div class="pp-cover">
+        <img class="pp-cover-seal" src="/assets/img/seal.png" alt="">
+        <p class="pp-cover-title">航海護照</p>
+        <p class="pp-cover-en">SAILING PASSPORT</p>
+        <svg class="pp-cover-mark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="32" cy="32" r="22"/><path d="M32 10v44M10 32h44M17 17l30 30M47 17 17 47" opacity=".45"/><path d="M32 14l5 18-5 18-5-18Z" fill="currentColor"/></svg>
+        <p class="pp-cover-brand">口袋營養獅 Co-Dare</p>
+      </div></div>
+      <div class="pp-face pp-back"><div class="pp-page pp-holder">
+        <p class="pp-page-title">持照人 <span class="pp-sample">範例</span></p>
+        <div class="pp-holder-row"><img src="/assets/img/member1.png" alt=""><div><small>暱稱</small><b>小海獅</b><small>學員編號</small><b class="pp-no">CD-0001</b></div></div>
+        <p class="pp-field"><small>首航海域</small>太平洋｜日常好好吃</p>
+        <p class="pp-field"><small>目前等級</small>港灣巡航者</p>
+        <p class="pp-field pp-pledge"><small>出航宣言</small>我想學會外食也能吃得均衡！</p>
+      </div></div>
+    </div>
+    <div class="pp-leaf" data-pp-leaf>
+      <div class="pp-face pp-front">{% set t = T[0] %}{% include "passport-ocean.njk" %}</div>
+      <div class="pp-face pp-back">{% set t = T[1] %}{% include "passport-ocean.njk" %}</div>
+    </div>
+    <div class="pp-leaf" data-pp-leaf>
+      <div class="pp-face pp-front">{% set t = T[2] %}{% include "passport-ocean.njk" %}</div>
+      <div class="pp-face pp-back">{% set t = T[3] %}{% include "passport-ocean.njk" %}</div>
+    </div>
+    <div class="pp-leaf" data-pp-leaf>
+      <div class="pp-face pp-front">{% set t = T[4] %}{% include "passport-ocean.njk" %}</div>
+      <div class="pp-face pp-back"><div class="pp-page pp-lecture">
+        <p class="pp-ocean-name">🎤 講座紀念章</p>
+        <p class="pp-ocean-topic">參加講座，現場掃 QR Code 蓋章</p>
+        <div class="pp-stamps">
+          <span class="pp-stamp pp-stamp-lecture" style="--r: -8deg;"><b>盲盒講座</b><small>2026.11.05</small></span>
+          {%- for i in range(1, slots) %}<span class="pp-stamp is-empty"></span>{% endfor %}
+        </div>
+      </div></div>
+    </div>
+    <div class="pp-leaf" data-pp-leaf>
+      <div class="pp-face pp-front"><div class="pp-page pp-levels">
+        <p class="pp-page-title">航行等級</p>
+        <ol>
+          {%- for lv in ["港邊見習生", "初次啟航者", "港灣巡航者", "近海探索者", "外海冒險者", "跨海航行者", "遠洋探險家", "大洋領航家", "極地遠征家", "環洋航行家"] %}
+          <li{% if loop.index == 3 %} class="is-current"{% elif loop.index < 3 %} class="is-done"{% endif %}>{{ lv }}</li>
+          {%- endfor %}
+        </ol>
+      </div></div>
+      <div class="pp-face pp-back"><div class="pp-cover pp-backcover">
+        <img class="pp-cover-seal" src="/assets/img/seal.png" alt="">
+        <p class="pp-cover-brand">每一口，都是一段航程</p>
+      </div></div>
+    </div>
+  </div>
+  <div class="pp-controls">
+    <button class="pp-btn" type="button" data-pp-prev aria-label="上一頁">‹</button>
+    <span class="pp-count" data-pp-count aria-live="polite">點封面翻開</span>
+    <button class="pp-btn" type="button" data-pp-next aria-label="下一頁">›</button>
+  </div>
+</div>
