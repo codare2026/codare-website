@@ -1040,3 +1040,7 @@ a.topbar-inner:hover .topbar-cta .arrow { transform: translateX(4px); }
 .auth-resend[hidden] { display: none; }
 .auth-resend input { flex: 1; min-width: 0; font: inherit; font-size: 15px; border: 2px solid #D9E4E1; border-radius: 14px; padding: 9px 12px; }
 .auth-resend .btn { white-space: nowrap; padding-inline: 16px; }
+
+.auth-code { font: 700 26px var(--en) !important; letter-spacing: .4em; text-align: center; }
+.auth-form .btn:disabled { opacity: .55; cursor: default; transform: none; }
+.auth-code::placeholder { font: 400 16px var(--sans); letter-spacing: .04em; color: var(--muted); }

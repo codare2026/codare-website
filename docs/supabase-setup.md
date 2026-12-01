@@ -46,41 +46,50 @@
 
 改版上線後，網站每次部署都會自動把港口清單同步過去。
 
-## ☐ 5. 確認信、重設密碼信改成中文（建議）
+## ☐ 5. 確認信、重設密碼信改成中文＋驗證碼（必做）
 
-左邊 **Authentication** → **Emails**（或 Email Templates）：
+網站現在是「輸入信裡的 6 位數驗證碼」開通，所以信裡一定要有驗證碼 `{{ .Token }}`。
+
+左邊 **Authentication** → **Emails**（Templates 分頁）：
 
 **Confirm signup**
 
-- Subject：`歡迎登船！請確認你的口袋營養獅航海護照`
-- Body：
+- Subject：`你的口袋營養獅驗證碼：{{ .Token }}`
+- Message body（整段貼上取代原本的）：
 
 ```html
-<h2>歡迎登船 ⚓</h2>
-<p>謝謝你開通口袋營養獅的航海護照！</p>
-<p>點下面的按鈕確認 Email，就完成開通了：</p>
-<p><a href="{{ .ConfirmationURL }}">確認我的 Email</a></p>
-<p>如果你沒有註冊過，忽略這封信就好。</p>
-<p>口袋營養獅 Co-Dare</p>
+<div style="font-family:sans-serif;max-width:480px;margin:auto;color:#3A3A36">
+  <h2 style="color:#066D7B">歡迎登船 ⚓</h2>
+  <p>謝謝你開通口袋營養獅的航海護照！請回到網站，輸入下面這組驗證碼：</p>
+  <p style="font-size:32px;font-weight:bold;letter-spacing:8px;color:#066D7B;margin:24px 0">{{ .Token }}</p>
+  <p style="color:#6F6A61;font-size:14px">驗證碼 1 小時內有效。如果你沒有註冊過，忽略這封信就好。</p>
+  <p>口袋營養獅 Co-Dare</p>
+</div>
 ```
 
-**Reset password**
+**Reset password**（Reset Password 分頁）
 
-- Subject：`重設你的口袋營養獅航海護照密碼`
-- Body：
+- Subject：`你的口袋營養獅重設密碼驗證碼：{{ .Token }}`
+- Message body：
 
 ```html
-<h2>重設密碼</h2>
-<p>點下面的按鈕，設定一組新的密碼：</p>
-<p><a href="{{ .ConfirmationURL }}">設定新密碼</a></p>
-<p>如果你沒有要求重設密碼，忽略這封信就好，你的密碼不會改變。</p>
-<p>口袋營養獅 Co-Dare</p>
+<div style="font-family:sans-serif;max-width:480px;margin:auto;color:#3A3A36">
+  <h2 style="color:#066D7B">重設密碼</h2>
+  <p>請回到網站，輸入下面這組驗證碼，就能設定新密碼：</p>
+  <p style="font-size:32px;font-weight:bold;letter-spacing:8px;color:#066D7B;margin:24px 0">{{ .Token }}</p>
+  <p style="color:#6F6A61;font-size:14px">驗證碼 1 小時內有效。如果你沒有要求重設密碼，忽略這封信就好，密碼不會改變。</p>
+  <p>口袋營養獅 Co-Dare</p>
+</div>
 ```
+
+每個分頁改完都要按 **Save**。
+
+另外到 **Authentication** → **Sign In / Providers** → **Email**，確認 **Email OTP Length** 是 **6**（預設就是 6）。
 
 ## ☐ 6. 自己試一次（做完 1～3 就能試）
 
 1. 在電腦打開預覽 <http://localhost:8765/login/#signup>，用自己的 Email 註冊。
-2. 收確認信、點連結 → 會回到「我的航海圖」，看到學員編號 CD-0001。
+2. 收信，把信裡的 6 位數驗證碼輸入網站 → 進到「我的航海圖」，看到學員編號。
 3. 換一張大頭照、編輯資料、登出再登入。
 4. 第 4 步做完、改版上線後：打開一篇文章，把題目答完 → 出現「集章成功！」。
 

@@ -35,16 +35,18 @@
     "login": "登入",
     "signup": "開通航海護照",
     "forgot": "忘記密碼？",
-    "send_reset": "寄送重設密碼信",
+    "send_reset": "寄驗證碼給我",
     "back_to_login": "回到登入",
     "save_password": "設定新密碼",
     "show_password": "顯示",
     "hide_password": "隱藏",
-    "resend": "重寄確認信"
+    "resend": "重寄驗證碼",
+    "verify": "確認",
+    "resend_wait": "{s} 秒後可以重寄"
   },
   "forgot": {
     "title": "重設密碼",
-    "text": "輸入註冊時的 Email，我們會寄一封重設密碼的信給你。"
+    "text": "輸入註冊時的 Email，我們會寄一組驗證碼給你。"
   },
   "reset": {
     "title": "設定新密碼",
@@ -52,21 +54,27 @@
   },
   "messages": {
     "working": "處理中…",
-    "signup_done": "差一步！我們寄了一封確認信到你的 Email，點信裡的連結就完成開通。沒收到的話，看看垃圾郵件匣。",
-    "reset_sent": "重設密碼信已寄出，請到信箱收信。",
     "password_saved": "新密碼設定好了！正在帶你回航海圖…",
     "need_goals": "請選 1～3 片海",
     "too_many_goals": "最多選 3 片海喔",
     "need_agree": "請先勾選同意隱私權政策",
     "bad_login": "Email 或密碼不正確",
-    "not_confirmed": "這個 Email 還沒完成確認。請到信箱點確認信的連結，或在下面重寄一封。",
     "email_taken": "這個 Email 已經註冊過了，直接登入就好。",
     "weak_password": "密碼至少要 8 個字元",
     "rate_limit": "操作太頻繁了，請稍等幾分鐘再試。",
     "network": "連線不太穩，請稍後再試一次。",
     "generic": "出了點問題，請稍後再試。",
-    "resent": "確認信重新寄出了！請到信箱點最新那一封的連結。",
-    "link_expired": "這個確認連結已經失效（可能過期或用過了）。輸入 Email 重寄一封新的確認信吧。",
-    "link_error": "確認連結沒有成功。輸入 Email 重寄一封新的確認信，或直接試著登入。"
+    "resent": "新的驗證碼寄出了！請用最新那封信裡的數字。",
+    "link_error": "這個連結沒有成功。請直接登入，網站會帶你輸入驗證碼完成開通。",
+    "bad_code": "驗證碼不對或已經過期，請再確認一次，或重寄一組新的。",
+    "not_confirmed": "這個 Email 還沒完成驗證，請輸入信裡的驗證碼。"
+  },
+  "verify": {
+    "title": "輸入驗證碼",
+    "label": "驗證碼",
+    "placeholder": "信裡的 6 位數字",
+    "text_signup": "差一步！我們寄了一組驗證碼到 {email}，輸入信裡的數字就完成開通。沒收到的話，看看垃圾郵件匣。",
+    "text_unconfirmed": "{email} 還沒完成驗證。請輸入之前收到的驗證碼，或按「重寄驗證碼」收一組新的。",
+    "text_recovery": "我們寄了一組驗證碼到 {email}，輸入後就能設定新密碼。"
   }
 }

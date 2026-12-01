@@ -520,7 +520,9 @@ collections:
               - { label: 設定新密碼, name: save_password, widget: string }
               - { label: 顯示密碼, name: show_password, widget: string }
               - { label: 隱藏密碼, name: hide_password, widget: string }
-              - { label: 重寄確認信, name: resend, widget: string }
+              - { label: 確認驗證碼, name: verify, widget: string }
+              - { label: 重寄驗證碼, name: resend, widget: string }
+              - { label: "重寄倒數（{s} 會換成秒數）", name: resend_wait, widget: string }
           - label: 忘記密碼畫面
             name: forgot
             widget: object
@@ -528,6 +530,17 @@ collections:
             fields:
               - { label: 標題, name: title, widget: string }
               - { label: 說明, name: text, widget: string }
+          - label: 輸入驗證碼畫面
+            name: verify
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 標題, name: title, widget: string }
+              - { label: 欄位名稱, name: label, widget: string }
+              - { label: 欄位提示, name: placeholder, widget: string }
+              - { label: "註冊後的說明（{email} 會換成信箱）", name: text_signup, widget: text }
+              - { label: 還沒驗證就登入時, name: text_unconfirmed, widget: text }
+              - { label: 忘記密碼的說明, name: text_recovery, widget: text }
           - label: 設定新密碼畫面
             name: reset
             widget: object
@@ -541,8 +554,6 @@ collections:
             collapsed: true
             fields:
               - { label: 處理中, name: working, widget: string }
-              - { label: 註冊完成（請收確認信）, name: signup_done, widget: text }
-              - { label: 重設信已寄出, name: reset_sent, widget: string }
               - { label: 新密碼已設定, name: password_saved, widget: string }
               - { label: 沒選海, name: need_goals, widget: string }
               - { label: 選太多海, name: too_many_goals, widget: string }
@@ -554,8 +565,8 @@ collections:
               - { label: 操作太頻繁, name: rate_limit, widget: string }
               - { label: 連線問題, name: network, widget: string }
               - { label: 其他錯誤, name: generic, widget: string }
-              - { label: 確認信已重寄, name: resent, widget: string }
-              - { label: 確認連結過期, name: link_expired, widget: string }
+              - { label: 驗證碼重寄了, name: resent, widget: string }
+              - { label: 驗證碼錯誤, name: bad_code, widget: string }
               - { label: 確認連結失敗, name: link_error, widget: string }
 
       - name: member

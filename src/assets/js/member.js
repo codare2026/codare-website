@@ -15,6 +15,7 @@
   const auth = document.querySelector("[data-auth]");
   if (auth) {
     const T = json("[data-auth-messages]");
+    const V = json("[data-auth-verify]");
     const msg = auth.querySelector("[data-auth-msg]");
     const views = [...auth.querySelectorAll("[data-view]")];
     const tabs = [...auth.querySelectorAll("[data-tab]")];
@@ -36,7 +37,7 @@
         t.classList.toggle("is-on", on);
         t.setAttribute("aria-selected", on);
       });
-      auth.querySelector("[data-auth-tabs]").hidden = name === "forgot" || name === "reset";
+      auth.querySelector("[data-auth-tabs]").hidden = ["forgot", "reset", "verify"].includes(name);
       say("");
     };
     tabs.forEach((t) => t.addEventListener("click", () => show(t.dataset.tab)));
@@ -48,22 +49,6 @@
       b.textContent = hidden ? auth.dataset.hide : auth.dataset.show;
     }));
     if (location.hash === "#signup") show("signup");
-
-    // Resend the confirmation email (shown with "not confirmed" and broken-link messages)
-    const resendRow = auth.querySelector("[data-resend]");
-    const offerResend = (email) => {
-      resendRow.hidden = false;
-      const input = resendRow.querySelector("input");
-      if (email) input.value = email;
-    };
-    resendRow.querySelector("button").addEventListener("click", async () => {
-      const email = resendRow.querySelector("input").value.trim();
-      if (!email) return;
-      const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: location.origin + "/member/" } });
-      if (error) return say(errorText(error), "error");
-      resendRow.hidden = true;
-      say(T.resent, "ok");
-    });
 
     // Up to three goals
     const goalBoxes = [...auth.querySelectorAll('[data-goals] input[name="goals"]')];
@@ -77,6 +62,7 @@
       if (m.includes("invalid login")) return T.bad_login;
       if (m.includes("not confirmed")) return T.not_confirmed;
       if (m.includes("already registered") || m.includes("already been registered")) return T.email_taken;
+      if (m.includes("token") || m.includes("otp")) return T.bad_code;
       if (m.includes("password")) return T.weak_password;
       if (m.includes("fetch") || m.includes("network")) return T.network;
       return T.generic;
@@ -102,11 +88,7 @@
 
     handle("login", async (form, f) => {
       const { error } = await sb.auth.signInWithPassword({ email: f.get("email").trim(), password: f.get("password") });
-      if (error && String(error.message).toLowerCase().includes("not confirmed")) {
-        say(T.not_confirmed, "error");
-        offerResend(f.get("email").trim());
-        return;
-      }
+      if (error && String(error.message).toLowerCase().includes("not confirmed")) return startVerify(f.get("email").trim(), "signup", V.text_unconfirmed);
       if (error) throw error;
       location.href = "/member/";
     });
@@ -134,15 +116,54 @@
       // With email confirmation on, an address that already exists comes back with no identities
       if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return say(T.email_taken, "error");
       if (data.session) { location.href = "/member/"; return; }
+      const email = f.get("email").trim();
       form.reset();
-      form.hidden = true; // only the "差一步" note stays; the 登入 tab is still there for after confirming
-      say(T.signup_done, "ok");
+      startVerify(email, "signup", V.text_signup, true);
     });
 
     handle("forgot", async (form, f) => {
-      const { error } = await sb.auth.resetPasswordForEmail(f.get("email").trim(), { redirectTo: home + "/login/" });
+      const email = f.get("email").trim();
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: home + "/login/" });
       if (error) throw error;
-      say(T.reset_sent, "ok");
+      startVerify(email, "recovery", V.text_recovery, true);
+    });
+
+    // 驗證碼：註冊開通（signup）或忘記密碼（recovery）
+    const verifyForm = auth.querySelector('[data-view="verify"]');
+    const resendBtn = verifyForm.querySelector("[data-resend-code]");
+    let pending = null;
+    let cooldown = 0, timer = null;
+    const tick = () => {
+      resendBtn.disabled = cooldown > 0;
+      resendBtn.textContent = cooldown > 0 ? auth.dataset.resendWait.replace("{s}", cooldown) : auth.dataset.resend;
+      if (cooldown-- <= 0) { clearInterval(timer); timer = null; }
+    };
+    const startCooldown = () => { cooldown = 60; tick(); if (!timer) timer = setInterval(tick, 1000); };
+    const startVerify = (email, type, text, justSent) => {
+      pending = { email, type };
+      show("verify");
+      verifyForm.querySelector("[data-verify-text]").textContent = text.replace("{email}", email);
+      verifyForm.code.value = "";
+      verifyForm.code.focus();
+      if (justSent) startCooldown();
+    };
+    resendBtn.addEventListener("click", async () => {
+      if (!pending || cooldown > 0) return;
+      say("");
+      const { error } = pending.type === "signup"
+        ? await sb.auth.resend({ type: "signup", email: pending.email, options: { emailRedirectTo: home + "/member/" } })
+        : await sb.auth.resetPasswordForEmail(pending.email, { redirectTo: home + "/login/" });
+      if (error) return say(errorText(error), "error");
+      startCooldown();
+      say(T.resent, "ok");
+    });
+    handle("verify", async (form, f) => {
+      const token = String(f.get("code") || "").replace(/\D/g, "");
+      if (!pending || token.length < 6) return say(T.bad_code, "error");
+      const { error } = await sb.auth.verifyOtp({ email: pending.email, token, type: pending.type });
+      if (error) throw error;
+      if (pending.type === "recovery") { recovering = true; show("reset"); return; }
+      location.href = "/member/";
     });
 
     handle("reset", async (form, f) => {
@@ -155,8 +176,7 @@
 
     if (linkError) {
       show("login");
-      say(linkError === "otp_expired" ? T.link_expired : T.link_error, "error");
-      offerResend("");
+      say(T.link_error, "error");
       history.replaceState(null, "", location.pathname);
     }
 

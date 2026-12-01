@@ -15,8 +15,9 @@ eleventyComputed:
 </section>
 
 <section class="section section-tight">
-  <div class="container auth-wrap" data-auth data-show="{{ L.buttons.show_password }}" data-hide="{{ L.buttons.hide_password }}">
+  <div class="container auth-wrap" data-auth data-resend="{{ L.buttons.resend }}" data-resend-wait="{{ L.buttons.resend_wait }}" data-show="{{ L.buttons.show_password }}" data-hide="{{ L.buttons.hide_password }}">
     <script type="application/json" data-auth-messages>{{ L.messages | scriptJson | safe }}</script>
+    <script type="application/json" data-auth-verify>{{ L.verify | scriptJson | safe }}</script>
 
     <div class="auth-card">
       <div class="auth-tabs" role="tablist" data-auth-tabs>
@@ -25,10 +26,6 @@ eleventyComputed:
       </div>
 
       <p class="auth-msg" data-auth-msg role="status" hidden></p>
-      <div class="auth-resend" data-resend hidden>
-        <input type="email" autocomplete="email" placeholder="{{ L.fields.email_placeholder }}" aria-label="{{ L.fields.email }}">
-        <button class="btn btn-soft" type="button">{{ L.buttons.resend }}</button>
-      </div>
 
       {#- 登入 -#}
       <form class="auth-form" data-view="login" novalidate>
@@ -85,7 +82,18 @@ eleventyComputed:
         <button class="auth-link" type="button" data-go="login">{{ L.buttons.back_to_login }}</button>
       </form>
 
-      {#- 從重設密碼信回來 -#}
+      {#- 輸入信裡的驗證碼（註冊開通、忘記密碼都用這個） -#}
+      <form class="auth-form" data-view="verify" novalidate hidden>
+        <h2 class="auth-title">{{ L.verify.title }}</h2>
+        <p class="auth-text" data-verify-text></p>
+        <label class="auth-field"><span>{{ L.verify.label }}</span>
+          <input class="auth-code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" placeholder="{{ L.verify.placeholder }}" required></label>
+        <button class="btn btn-primary btn-block" type="submit">{{ L.buttons.verify }}</button>
+        <button class="btn btn-soft btn-block" type="button" data-resend-code>{{ L.buttons.resend }}</button>
+        <button class="auth-link" type="button" data-go="login">{{ L.buttons.back_to_login }}</button>
+      </form>
+
+      {#- 驗證碼通過後設定新密碼 -#}
       <form class="auth-form" data-view="reset" novalidate hidden>
         <h2 class="auth-title">{{ L.reset.title }}</h2>
         <p class="auth-text">{{ L.reset.text }}</p>
