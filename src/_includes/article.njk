@@ -103,6 +103,6 @@ layout: base.njk
 </section>
 {% if questions and questions.length %}
 <script type="application/json" data-supabase>{{ { url: supabase.url, key: supabase.anon_key } | scriptJson | safe }}</script>
-<script src="/assets/js/quiz.js" defer></script>
-<script src="/assets/js/stamp.js" defer></script>
+<script src="/assets/js/quiz.js?v={{ build.v }}" defer></script>
+<script src="/assets/js/stamp.js?v={{ build.v }}" defer></script>
 {% endif %}

@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@300;400;500;700&family=Quicksand:wght@500;700&display=swap">
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/style.css?v={{ build.v }}">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -138,8 +138,8 @@
   {% endif %}
 
 
-  <script src="/assets/js/main.js" defer></script>
+  <script src="/assets/js/main.js?v={{ build.v }}" defer></script>
   <script type="application/json" data-supabase-public>{{ { url: supabase.url, key: supabase.anon_key } | scriptJson | safe }}</script>
-  <script src="/assets/js/online.js" defer></script>
+  <script src="/assets/js/online.js?v={{ build.v }}" defer></script>
 </body>
 </html>
