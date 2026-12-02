@@ -1,0 +1,519 @@
+// 口袋營養獅編輯後台。
+// 登入：和航海護照同一套 Supabase 帳號；staff 表裡的人才能進來（supabase/cms.sql）。
+// 內容：文章／靠港紀錄／營養師 → cms_entries；跑馬燈／活動／合作夥伴 → cms_docs。
+// 存檔後資料庫會請 GitHub 重新部署網站（scripts/content.mjs 會把內容寫成網頁）。
+(() => {
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+  const cfg = JSON.parse($("[data-supabase]").textContent);
+  const TOPICS = JSON.parse($("[data-topics]").textContent);
+
+  // same "保持登入" storage as the public site, so a signed-in dietitian is signed in here too
+  const remember = () => { try { return localStorage.getItem("cd_remember") !== "0"; } catch (e) { return true; } };
+  const authStorage = {
+    getItem: (k) => { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k); } catch (e) { return null; } },
+    setItem: (k, v) => { try { (remember() ? localStorage : sessionStorage).setItem(k, v); } catch (e) {} },
+    removeItem: (k) => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} },
+  };
+  const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, storage: authStorage } });
+
+  const state = { user: null, role: null, deployReady: false, team: [] };
+  const main = $("[data-main]");
+
+  /* ---------- small helpers ---------- */
+  const h = (tag, attrs = {}, ...kids) => {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else if (k === "html") el.innerHTML = v;
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    kids.flat().forEach((c) => c != null && c !== false && el.append(c.nodeType ? c : document.createTextNode(String(c))));
+    return el;
+  };
+  const add = (el, ...kids) => el.append(...kids.filter((k) => k != null));
+  let toastTimer;
+  const toast = (text, kind = "ok") => {
+    const t = $("[data-toast]");
+    t.textContent = text;
+    t.dataset.kind = kind;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, kind === "error" ? 6000 : 3500);
+  };
+  const savedMsg = () => (state.deployReady ? "已儲存！網站約 3 分鐘後更新。" : "已儲存！網站會在一小時內更新。");
+  const pad = (n) => String(n).padStart(2, "0");
+  const localInput = (iso) => { const d = iso ? new Date(iso) : new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const dateText = (v) => { if (!v) return ""; const d = new Date(v); return isNaN(d) ? String(v) : `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`; };
+  const newSlug = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`; };
+  const errText = (e) => {
+    const m = String((e && e.message) || e);
+    if (m.includes("row-level security") || m.includes("not_staff")) return "沒有權限：你的帳號還不是營養師。";
+    if (m.includes("not_owner")) return "只有管理者可以做這件事。";
+    if (m.includes("not_yourself")) return "不能改自己的權限。";
+    if (m.includes("JWT") || m.includes("session")) return "登入逾時了，請重新整理後再登入。";
+    return "沒有成功：" + m;
+  };
+
+  /* ---------- image upload (Supabase Storage bucket "cms") ---------- */
+  const shrink = (file, maxW = 1800) => new Promise((resolve) => {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 600 * 1024) return resolve(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxW / img.naturalWidth);
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * scale);
+      c.height = Math.round(img.naturalHeight * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      // PNG keeps transparency (team illustrations, logos); photos become WebP
+      const type = file.type === "image/png" ? "image/png" : "image/webp";
+      c.toBlob((b) => resolve(b && b.size < file.size ? b : file), type, 0.86);
+    };
+    img.onerror = () => resolve(file);
+    img.src = URL.createObjectURL(file);
+  });
+  const upload = async (file, folder) => {
+    const blob = await shrink(file);
+    const ext = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : blob.type === "image/gif" ? "gif" : "jpg";
+    const d = new Date();
+    const path = `${folder}/${d.getFullYear()}-${pad(d.getMonth() + 1)}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.${ext}`;
+    const { error } = await sb.storage.from("cms").upload(path, blob, { contentType: blob.type || file.type, cacheControl: "31536000" });
+    if (error) throw error;
+    return `${cfg.url}/storage/v1/object/public/cms/${path}`;
+  };
+
+  /* ---------- schema-driven forms ---------- */
+  // field: { name, label, type, hint, options, fields (for list), required, folder }
+  const readField = (f, el) => {
+    switch (f.type) {
+      case "checkbox": return $("input", el).checked;
+      case "number": { const v = $("input", el).value; return v === "" ? null : Number(v); }
+      case "datetime": { const v = $("input", el).value; return v ? new Date(v).toISOString() : ""; }
+      case "markdown": return el._mde ? el._mde.value() : $("textarea", el).value;
+      case "image": return $("input[type=hidden]", el).value;
+      case "list": return $$(":scope > .ad-list > .ad-item", el).map((item) => readFields(f.fields, item));
+      case "strings": return $$(":scope > .ad-list > .ad-item input", el).map((i) => i.value.trim()).filter(Boolean);
+      default: { const i = $("input, textarea, select", el); return i ? i.value : ""; }
+    }
+  };
+  const readFields = (fields, root) => {
+    const out = {};
+    fields.forEach((f) => {
+      const el = $(`:scope > [data-field="${f.name}"], :scope > .ad-grid > [data-field="${f.name}"], :scope > details > [data-field="${f.name}"]`, root);
+      if (!el) return;
+      const v = readField(f, el);
+      if (v === "" || v == null || (Array.isArray(v) && !v.length && !f.keepEmpty)) { if (f.type === "checkbox") out[f.name] = false; return; }
+      out[f.name] = typeof v === "string" ? v.replace(/\r\n/g, "\n") : v;
+    });
+    return out;
+  };
+  const fieldEl = (f, value, ctx) => {
+    const wrap = h("div", { class: "ad-field" + (f.wide ? " is-wide" : ""), "data-field": f.name });
+    const label = h("span", { class: "ad-label" }, f.label, f.required ? h("b", { class: "ad-req" }, " *") : null);
+    const hint = f.hint ? h("small", { class: "ad-hint" }, f.hint) : null;
+    const v = value ?? f.default ?? "";
+    switch (f.type) {
+      case "textarea":
+        add(wrap, label, h("textarea", { rows: f.rows || 3, placeholder: f.placeholder }, v), hint); break;
+      case "select": {
+        const sel = h("select", {}, f.options.map((o) => { const [val, text] = Array.isArray(o) ? o : [o, o]; return h("option", { value: val, selected: String(val) === String(v) }, text); }));
+        add(wrap, label, sel, hint); break;
+      }
+      case "checkbox":
+        wrap.classList.add("is-check");
+        add(wrap, h("label", {}, h("input", { type: "checkbox", checked: !!v }), " ", f.label), hint); break;
+      case "number":
+        add(wrap, label, h("input", { type: "number", value: v, min: f.min, max: f.max }), hint); break;
+      case "date":
+        add(wrap, label, h("input", { type: "date", value: v ? String(v).slice(0, 10) : "" }), hint); break;
+      case "datetime":
+        add(wrap, label, h("input", { type: "datetime-local", value: localInput(v || null) }), hint); break;
+      case "markdown": {
+        const ta = h("textarea", {}, v);
+        wrap.classList.add("is-wide");
+        add(wrap, label, hint, ta);
+        requestAnimationFrame(() => {
+          wrap._mde = new EasyMDE({
+            element: ta, spellChecker: false, status: false, autoDownloadFontAwesome: true, minHeight: "320px",
+            toolbar: ["heading-2", "heading-3", "bold", "|", "unordered-list", "ordered-list", "quote", "|", "link", "upload-image", "table", "|", "preview", "side-by-side", "guide"],
+            uploadImage: true, imageAccept: "image/png, image/jpeg, image/webp, image/gif",
+            imageUploadFunction: (file, ok, fail) => upload(file, ctx.folder || "articles").then(ok).catch((e) => fail(errText(e))),
+            imageTexts: { sbInit: "也可以把圖片拖進來", sbOnDragEnter: "放開就上傳", sbOnDrop: "上傳中…", sbProgress: "上傳中 #progress#", sbOnUploaded: "上傳完成" },
+          });
+        });
+        break;
+      }
+      case "image": {
+        const hidden = h("input", { type: "hidden", value: v });
+        const preview = h("img", { class: "ad-thumb", src: v || "", alt: "", hidden: !v });
+        const file = h("input", { type: "file", accept: "image/*", class: "ad-hidden" });
+        const status = h("span", { class: "ad-small ad-muted" });
+        const clear = h("button", { type: "button", class: "ad-link", hidden: !v, onclick: () => { hidden.value = ""; preview.hidden = true; clear.hidden = true; } }, "移除");
+        file.addEventListener("change", async () => {
+          const f0 = file.files[0]; file.value = "";
+          if (!f0) return;
+          status.textContent = "上傳中…";
+          try {
+            const u = await upload(f0, ctx.folder || "images");
+            hidden.value = u; preview.src = u; preview.hidden = false; clear.hidden = false; status.textContent = "";
+          } catch (e) { status.textContent = errText(e); }
+        });
+        add(wrap, label, h("div", { class: "ad-image" }, preview, h("div", {}, h("button", { type: "button", class: "ad-btn", onclick: () => file.click() }, v ? "換一張" : "上傳圖片"), " ", clear, " ", status), file, hidden), hint);
+        break;
+      }
+      case "list": case "strings": {
+        const list = h("div", { class: "ad-list" });
+        const addItem = (itemValue) => {
+          const body = f.type === "strings"
+            ? h("input", { type: "text", value: itemValue || "" })
+            : formEl(f.fields, itemValue || {}, ctx);
+          const item = h("div", { class: "ad-item" + (f.type === "strings" ? " is-inline" : "") },
+            h("div", { class: "ad-item-bar" },
+              h("span", { class: "ad-item-no" }),
+              h("button", { type: "button", class: "ad-icon", title: "往上", onclick: () => { item.previousElementSibling && list.insertBefore(item, item.previousElementSibling); number(); } }, "↑"),
+              h("button", { type: "button", class: "ad-icon", title: "往下", onclick: () => { item.nextElementSibling && list.insertBefore(item.nextElementSibling, item); number(); } }, "↓"),
+              h("button", { type: "button", class: "ad-icon is-danger", title: "刪除", onclick: () => { if (confirm(`刪除這${f.item || "項"}？`)) { item.remove(); number(); } } }, "✕")),
+            body);
+          list.append(item);
+          number();
+        };
+        const number = () => $$(":scope > .ad-item", list).forEach((it, i) => { $(".ad-item-no", it).textContent = `${f.item || ""} ${i + 1}`; });
+        (Array.isArray(v) ? v : []).forEach(addItem);
+        wrap.classList.add("is-wide");
+        add(wrap, label, hint, list, h("button", { type: "button", class: "ad-btn", onclick: () => addItem(f.type === "strings" ? "" : { ...(f.newItem || {}) }) }, `＋ 新增${f.item || ""}`));
+        break;
+      }
+      default:
+        add(wrap, label, h("input", { type: f.type === "url" ? "url" : "text", value: v, placeholder: f.placeholder, maxlength: f.max }), hint);
+    }
+    return wrap;
+  };
+  const formEl = (fields, data, ctx) => {
+    const grid = h("div", { class: "ad-grid" });
+    fields.forEach((f) => grid.append(fieldEl(f, data[f.name], ctx)));
+    return grid;
+  };
+
+  /* ---------- schemas ---------- */
+  const topicOptions = () => TOPICS.map((t) => [t.slug, `${t.ocean}｜${t.name}`]);
+  const teamOptions = () => [["", "（口袋營養獅營養師團隊）"], ...state.team.map((m) => [m.slug, m.data.name || m.slug])];
+  const QUESTION = [
+    { name: "type", label: "題型", type: "select", options: [["single", "單選題"], ["tf", "是非題（選項自動是「對／錯」）"]], default: "single" },
+    { name: "question", label: "題目", wide: true },
+    { name: "options", label: "選項", type: "strings", item: "選項", hint: "單選題才需要，建議 3～4 個；是非題不用填" },
+    { name: "answer", label: "正確答案是第幾個", type: "number", min: 1, default: 1, hint: "單選題填第幾個選項；是非題 1＝對、2＝錯" },
+    { name: "explanation", label: "解說", type: "textarea", wide: true, hint: "作答後顯示，答對答錯都會看到" },
+  ];
+  const ARTICLE = () => [
+    { name: "title", label: "標題", required: true, wide: true },
+    { name: "topic", label: "屬於哪一洋", type: "select", options: topicOptions(), required: true },
+    { name: "port_name", label: "港口名稱", hint: "地圖上的港口大字，2～5 個字，例如「份數港」" },
+    { name: "author", label: "作者", type: "select", options: teamOptions() },
+    { name: "date", label: "發布時間", type: "datetime", hint: "設成未來的時間就會排程，到時間自動上架（最晚延遲約 1 小時）" },
+    { name: "excerpt", label: "摘要", type: "textarea", wide: true, hint: "顯示在文章列表與首頁，約 50 字" },
+    { name: "cover", label: "封面照片", type: "image", hint: "建議 1600 × 1000（橫式 16:10）" },
+    { name: "cover_alt", label: "照片說明（替代文字）", hint: "一句話描述照片內容" },
+    { name: "youtube", label: "YouTube 影片網址", wide: true, hint: "會顯示在文章最上方" },
+    { name: "body", label: "內文", type: "markdown", hint: "可以從 Google 文件複製貼上；工具列可插入圖片和表格" },
+    { name: "questions", label: "靠港小測驗", type: "list", item: "題", fields: QUESTION, newItem: { type: "single", answer: 1 }, hint: "讀者答完全部題目（不用全對）就能集章，建議 3 題" },
+    { name: "references", label: "參考資料", type: "list", item: "筆", fields: [{ name: "title", label: "名稱", wide: true }, { name: "url", label: "網址", wide: true }] },
+    { name: "featured", label: "設為首頁精選", type: "checkbox" },
+    { name: "draft", label: "先隱藏（不在網站顯示）", type: "checkbox", hint: "還沒寫完，或想暫時下架時打開" },
+    { name: "url_slug", label: "網址代稱", hint: "小寫英文、數字和連字號，例如 smart-carb-choice。上架後請不要再改" },
+    { name: "type", label: "類型", type: "select", options: ["SEO 文", "衛教文"], default: "SEO 文" },
+    { name: "seo_title", label: "SEO 搜尋標題", hint: "30 字內；留空會用文章標題" },
+    { name: "seo_description", label: "SEO 描述", type: "textarea", hint: "80 字內；留空會用摘要" },
+    { name: "keywords", label: "關鍵字", hint: "用頓號或逗號分隔" },
+    { name: "editor_note", label: "備註（不會顯示在網站）", type: "textarea", wide: true },
+  ];
+  const EVENT = [
+    { name: "title", label: "活動名稱", required: true, wide: true },
+    { name: "kind", label: "類型", type: "select", options: ["講座", "活動", "品牌合作"], default: "講座" },
+    { name: "date", label: "活動日期", type: "date" },
+    { name: "location", label: "地點" },
+    { name: "partner", label: "合作單位" },
+    { name: "cover", label: "封面照片", type: "image", hint: "建議 1600 × 1000（橫式 16:10）" },
+    { name: "gallery", label: "更多照片", type: "list", item: "張", fields: [{ name: "image", label: "照片", type: "image" }, { name: "caption", label: "說明" }] },
+    { name: "body", label: "活動紀錄", type: "markdown" },
+    { name: "draft", label: "先隱藏（不在網站顯示）", type: "checkbox" },
+  ];
+  const TEAM = [
+    { name: "name", label: "名字", required: true, hint: "例如 海獅營養師" },
+    { name: "role", label: "職稱", default: "營養師" },
+    { name: "avatar", label: "插畫或照片", type: "image", hint: "去背 PNG，600 × 900（直式 2:3），腳底貼齊下緣" },
+    { name: "order", label: "排列順序", type: "number", default: 9 },
+    { name: "education", label: "學歷" },
+    { name: "specialty", label: "專長", hint: "用「、」分隔" },
+    { name: "greeting", label: "一句招呼語", wide: true, hint: "顯示在插畫旁的對話框" },
+    { name: "body", label: "自我介紹", type: "markdown" },
+  ];
+  const ANNOUNCEMENTS = [
+    { name: "enabled", label: "顯示最上方公告列", type: "checkbox", default: true },
+    { name: "speed", label: "每則停留秒數", type: "number", min: 2, max: 15, default: 4 },
+    { name: "items", label: "公告", type: "list", item: "則", keepEmpty: true, hint: "會依照順序輪流顯示", fields: [
+      { name: "label", label: "小標籤", hint: "例如 近期活動、Podcast、新文章" },
+      { name: "text", label: "公告文字", wide: true, hint: "約 25 字內，手機上太長會被截掉" },
+      { name: "link", label: "連結", hint: "站內文章可以只填 /articles/網址代稱/" },
+      { name: "link_text", label: "連結文字", default: "看看" },
+      { name: "start", label: "開始顯示日期", type: "date", hint: "留空就是馬上開始" },
+      { name: "end", label: "結束顯示日期", type: "date", hint: "過了這天自動下架；留空就一直顯示" },
+    ] },
+  ];
+  const PROMO = [
+    { name: "items", label: "活動", type: "list", item: "個活動", keepEmpty: true, hint: "首頁橫幅依照順序由上往下排；彈窗每次只跳一個，越上面越優先", newItem: { enabled: true, banner: true, label: "近期活動", button_text: "了解活動詳情" }, fields: [
+      { name: "enabled", label: "開啟這個活動", type: "checkbox", default: true },
+      { name: "title", label: "活動名稱", wide: true },
+      { name: "label", label: "小標籤", default: "近期活動" },
+      { name: "date_text", label: "時間地點", hint: "例如 11/5（四）14:00–16:00・台北" },
+      { name: "text", label: "活動說明", type: "textarea", wide: true, hint: "按 Enter 換行，網站上也會換行" },
+      { name: "image", label: "活動圖片", type: "image", hint: "海報或照片，會完整顯示不裁切" },
+      { name: "button_text", label: "按鈕文字", default: "了解活動詳情" },
+      { name: "link", label: "按鈕連結", wide: true },
+      { name: "banner", label: "顯示首頁橫幅", type: "checkbox", default: true },
+      { name: "popup", label: "跳出彈窗", type: "checkbox" },
+      { name: "start", label: "開始日期", type: "date", hint: "留空就是馬上開始" },
+      { name: "end", label: "結束日期", type: "date", hint: "過了這天自動下架" },
+    ] },
+  ];
+  const PARTNERS = [
+    { name: "partners", label: "合作夥伴", type: "list", item: "個夥伴", keepEmpty: true, fields: [
+      { name: "name", label: "名稱" },
+      { name: "url", label: "網址" },
+      { name: "logo", label: "Logo", type: "image", hint: "去背 PNG 橫式 Logo，放上前請先取得對方同意" },
+    ] },
+  ];
+
+  /* ---------- views ---------- */
+  const header = (title, ...actions) => h("div", { class: "ad-head" }, h("h1", {}, title), h("div", { class: "ad-actions" }, actions));
+  const statusOf = (d) => {
+    if (d.draft) return ["草稿／隱藏", "is-draft"];
+    if (d.date && new Date(d.date) > new Date()) return [`排程 ${dateText(d.date)}`, "is-scheduled"];
+    return ["已上線", "is-live"];
+  };
+
+  // Articles / events / team share one list + editor
+  const COLLECTIONS = {
+    articles: { title: "文章", item: "文章", schema: ARTICLE, folder: "articles", sort: (a, b) => String(b.data.date || "").localeCompare(String(a.data.date || "")),
+      row: (e) => { const t = TOPICS.find((x) => x.slug === e.data.topic); const [s, c] = statusOf(e.data); return [e.data.title || "（沒有標題）", `${t ? t.ocean : "—"}・${e.data.port_name || "—"}`, dateText(e.data.date), h("span", { class: `ad-chip ${c}` }, s), (e.data.questions || []).length ? `${e.data.questions.length} 題` : h("span", { class: "ad-chip is-warn" }, "沒有題目")]; },
+      cols: ["標題", "海域・港口", "發布時間", "狀態", "小測驗"] },
+    events: { title: "靠港紀錄（活動花絮）", item: "花絮", schema: () => EVENT, folder: "events", sort: (a, b) => String(b.data.date || "").localeCompare(String(a.data.date || "")),
+      row: (e) => [e.data.title || "（沒有標題）", e.data.kind || "", dateText(e.data.date), h("span", { class: `ad-chip ${e.data.draft ? "is-draft" : "is-live"}` }, e.data.draft ? "隱藏" : "已上線")],
+      cols: ["活動", "類型", "日期", "狀態"] },
+    team: { title: "營養師團隊", item: "營養師", schema: () => TEAM, folder: "team", sort: (a, b) => (a.data.order ?? 99) - (b.data.order ?? 99),
+      row: (e) => [h("span", { class: "ad-who" }, e.data.avatar ? h("img", { src: e.data.avatar, alt: "" }) : null, e.data.name || e.slug), e.data.role || "", String(e.data.order ?? "")],
+      cols: ["名字", "職稱", "順序"] },
+  };
+
+  const loadTeam = async () => {
+    const { data } = await sb.from("cms_entries").select("slug,data").eq("collection", "team");
+    state.team = (data || []).sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+  };
+
+  const listView = async (col) => {
+    const C = COLLECTIONS[col];
+    main.replaceChildren(header(C.title, h("button", { class: "ad-btn ad-btn-primary", onclick: () => editView(col, null) }, `＋ 新增${C.item}`)), h("p", { class: "ad-muted" }, "讀取中…"));
+    const { data, error } = await sb.from("cms_entries").select("slug,data,updated_at").eq("collection", col);
+    if (error) return main.replaceChildren(header(C.title), h("p", { class: "ad-msg is-error" }, errText(error)));
+    const rows = (data || []).sort(C.sort);
+    const search = h("input", { type: "search", class: "ad-search", placeholder: `搜尋${C.item}…` });
+    const tbody = h("tbody");
+    const draw = () => {
+      const q = search.value.trim().toLowerCase();
+      tbody.replaceChildren(...rows.filter((e) => !q || JSON.stringify(e.data).toLowerCase().includes(q)).map((e) =>
+        h("tr", { onclick: () => editView(col, e.slug) }, C.row(e).map((cell, i) => h("td", { "data-label": C.cols[i] }, cell)))));
+      if (!tbody.children.length) tbody.append(h("tr", {}, h("td", { colspan: C.cols.length, class: "ad-muted" }, rows.length ? "找不到符合的項目" : `還沒有${C.item}，按右上角新增`)));
+    };
+    search.addEventListener("input", draw);
+    draw();
+    main.replaceChildren(
+      header(C.title, h("button", { class: "ad-btn ad-btn-primary", onclick: () => editView(col, null) }, `＋ 新增${C.item}`)),
+      search,
+      h("table", { class: "ad-table is-clickable" }, h("thead", {}, h("tr", {}, C.cols.map((c) => h("th", {}, c)))), tbody),
+    );
+  };
+
+  const editView = async (col, slug) => {
+    const C = COLLECTIONS[col];
+    if (col === "articles") await loadTeam();
+    let entry = { slug: null, data: {}, body: "" };
+    if (slug) {
+      const { data, error } = await sb.from("cms_entries").select("slug,data,body").eq("collection", col).eq("slug", slug).maybeSingle();
+      if (error || !data) return toast(errText(error || "找不到這一筆"), "error");
+      entry = data;
+    } else if (col === "articles") {
+      entry.data = { date: new Date().toISOString(), type: "SEO 文", questions: [] };
+    }
+    const schema = C.schema();
+    const values = { ...entry.data, body: entry.body };
+    const form = h("form", { class: "ad-form", novalidate: true });
+    if (col === "team") {
+      form.append(fieldEl({ name: "__slug", label: "英文代稱", hint: "用在個人頁網址，例如 sealion。建立後不能再改", required: true }, entry.slug || "", C));
+      if (entry.slug) $("input", form).disabled = true;
+    }
+    form.append(formEl(schema, values, C));
+    const save = async (e) => {
+      e && e.preventDefault();
+      const out = readFields(schema, form);
+      const missing = schema.filter((f) => f.required && !out[f.name]);
+      if (missing.length) return toast(`請填寫：${missing.map((f) => f.label).join("、")}`, "error");
+      if (out.url_slug && !/^[a-z0-9-]+$/.test(out.url_slug)) return toast("網址代稱只能用小寫英文、數字和連字號", "error");
+      let key = entry.slug;
+      if (!key) {
+        key = col === "team" ? ($("[data-field=__slug] input", form).value || "").trim() : newSlug();
+        if (!/^[a-z0-9-]+$/.test(key)) return toast("英文代稱只能用小寫英文、數字和連字號", "error");
+      }
+      const body = out.body || "";
+      delete out.body;
+      if (col === "team") out.id = key;
+      if (col === "articles" && entry.slug) out.updated = today();
+      // keep fields this form doesn't show (so nothing written by older tools gets lost)
+      const data = { ...entry.data, ...out };
+      schema.forEach((f) => { if (!(f.name in out) && f.name !== "body") delete data[f.name]; });
+      const btn = $("[data-save]", main);
+      btn.disabled = true;
+      const { error } = await sb.from("cms_entries").upsert({ collection: col, slug: key, data, body }, { onConflict: "collection,slug" });
+      btn.disabled = false;
+      if (error) return toast(errText(error), "error");
+      entry = { slug: key, data, body };
+      toast(savedMsg());
+      history.replaceState(null, "", `#${col}/${key}`);
+    };
+    const remove = async () => {
+      if (!confirm(`確定要刪除這${C.item}嗎？刪除後網站上也會消失，沒辦法復原。`)) return;
+      const { error } = await sb.from("cms_entries").delete().eq("collection", col).eq("slug", entry.slug);
+      if (error) return toast(errText(error), "error");
+      toast(`已刪除。${savedMsg().replace("已儲存！", "")}`);
+      location.hash = col;
+    };
+    form.addEventListener("submit", save);
+    const live = col === "articles" && entry.slug && !entry.data.draft ? `/articles/${entry.data.url_slug || entry.slug}/` : col === "team" && entry.slug ? `/team/${entry.slug}/` : null;
+    main.replaceChildren(
+      header(entry.slug ? `編輯${C.item}` : `新增${C.item}`,
+        h("a", { class: "ad-btn", href: `#${col}` }, "← 回列表"),
+        live ? h("a", { class: "ad-btn", href: live, target: "_blank", rel: "noopener" }, "看網站上的樣子") : null,
+        entry.slug ? h("button", { class: "ad-btn is-danger", type: "button", onclick: remove }, "刪除") : null,
+        h("button", { class: "ad-btn ad-btn-primary", type: "button", "data-save": true, onclick: save }, "儲存")),
+      form,
+      h("div", { class: "ad-savebar" }, h("button", { class: "ad-btn ad-btn-primary", type: "button", onclick: save }, "儲存")),
+    );
+  };
+
+  // Single settings documents
+  const DOCS = {
+    announcements: { title: "跑馬燈（最上方公告列）", schema: ANNOUNCEMENTS, folder: "announcements" },
+    promo: { title: "首頁活動橫幅與彈窗", schema: PROMO, folder: "promo" },
+    partners: { title: "合作夥伴", schema: PARTNERS, folder: "partners" },
+  };
+  const docView = async (key) => {
+    const D = DOCS[key];
+    main.replaceChildren(header(D.title), h("p", { class: "ad-muted" }, "讀取中…"));
+    const { data, error } = await sb.from("cms_docs").select("data").eq("key", key).maybeSingle();
+    if (error) return main.replaceChildren(header(D.title), h("p", { class: "ad-msg is-error" }, errText(error)));
+    const current = (data && data.data) || {};
+    const form = h("form", { class: "ad-form", novalidate: true }, formEl(D.schema, current, D));
+    const save = async (e) => {
+      e && e.preventDefault();
+      const out = { ...current, ...readFields(D.schema, form) };
+      const { error: err } = await sb.from("cms_docs").upsert({ key, data: out });
+      if (err) return toast(errText(err), "error");
+      toast(savedMsg());
+    };
+    form.addEventListener("submit", save);
+    main.replaceChildren(header(D.title, h("a", { class: "ad-btn", href: key === "partners" ? "/partners/" : "/", target: "_blank", rel: "noopener" }, "看網站"), h("button", { class: "ad-btn ad-btn-primary", type: "button", onclick: save }, "儲存")), form,
+      h("div", { class: "ad-savebar" }, h("button", { class: "ad-btn ad-btn-primary", type: "button", onclick: save }, "儲存")));
+  };
+
+  const LEVELS = ["港邊見習生", "初次啟航者", "港灣巡航者", "近海探索者", "外海冒險者", "跨海航行者", "遠洋探險家", "大洋領航家", "極地遠征家", "環洋航行家"];
+  const membersView = async () => {
+    main.replaceChildren(header("會員管理"), h("p", { class: "ad-muted" }, "讀取中…"));
+    const { data, error } = await sb.rpc("admin_members");
+    if (error) return main.replaceChildren(header("會員管理"), h("p", { class: "ad-msg is-error" }, errText(error)));
+    const owner = state.role === "owner";
+    const search = h("input", { type: "search", class: "ad-search", placeholder: "搜尋暱稱、Email、學員編號…" });
+    const tbody = h("tbody");
+    const roleCell = (m) => {
+      if (!owner || m.id === state.user.id) return m.staff_role === "owner" ? "管理者" : m.staff_role === "editor" ? "營養師" : "會員";
+      const sel = h("select", {}, [["", "會員"], ["editor", "營養師"], ["owner", "管理者"]].map(([v, t]) => h("option", { value: v, selected: (m.staff_role || "") === v }, t)));
+      sel.addEventListener("change", async () => {
+        const label = sel.options[sel.selectedIndex].text;
+        if (!confirm(`把 ${m.nickname}（${m.email}）設成「${label}」？`)) { sel.value = m.staff_role || ""; return; }
+        const { error: err } = await sb.rpc("set_staff_role", { p_user: m.id, p_role: sel.value });
+        if (err) { sel.value = m.staff_role || ""; return toast(errText(err), "error"); }
+        m.staff_role = sel.value || null;
+        toast(`已把 ${m.nickname} 設成「${label}」`);
+      });
+      return sel;
+    };
+    const draw = () => {
+      const q = search.value.trim().toLowerCase();
+      tbody.replaceChildren(...data.filter((m) => !q || `${m.nickname} ${m.email} ${m.member_no}`.toLowerCase().includes(q)).map((m) =>
+        h("tr", {},
+          h("td", { "data-label": "學員編號" }, m.member_no),
+          h("td", { "data-label": "暱稱" }, m.nickname),
+          h("td", { "data-label": "Email" }, m.email),
+          h("td", { "data-label": "學習目標" }, (m.goals || []).map((g) => (TOPICS.find((t) => t.slug === g) || {}).ocean || g).join("、")),
+          h("td", { "data-label": "章／等級" }, `${m.stamps} 章・${LEVELS[(m.level || 1) - 1]}`),
+          h("td", { "data-label": "註冊" }, dateText(m.created_at)),
+          h("td", { "data-label": "權限" }, roleCell(m)))));
+    };
+    search.addEventListener("input", draw);
+    draw();
+    main.replaceChildren(
+      header(`會員管理（${data.length} 人）`),
+      h("p", { class: "ad-muted" }, owner ? "要讓其他營養師進後台：請他先到官網註冊航海護照，再在這裡把他的權限改成「營養師」。" : "只有管理者可以修改權限。"),
+      search,
+      h("table", { class: "ad-table" }, h("thead", {}, h("tr", {}, ["學員編號", "暱稱", "Email", "學習目標", "章／等級", "註冊", "權限"].map((c) => h("th", {}, c)))), tbody),
+    );
+  };
+
+  /* ---------- routing ---------- */
+  const route = () => {
+    const [tab, slug] = (location.hash.slice(1) || "articles").split("/");
+    $$("[data-tab]").forEach((a) => a.classList.toggle("is-on", a.dataset.tab === tab));
+    window.scrollTo(0, 0);
+    if (COLLECTIONS[tab]) return slug ? editView(tab, slug === "new" ? null : slug) : listView(tab);
+    if (DOCS[tab]) return docView(tab);
+    if (tab === "members") return membersView();
+    location.hash = "articles";
+  };
+
+  /* ---------- sign in ---------- */
+  const showLogin = (msg) => {
+    $("[data-boot]").hidden = true;
+    $("[data-app]").hidden = true;
+    $("[data-login]").hidden = false;
+    const m = $("[data-login-msg]");
+    m.textContent = msg || "";
+    m.hidden = !msg;
+  };
+  const start = async () => {
+    const { data: s } = await sb.auth.getSession();
+    if (!s.session) return showLogin();
+    state.user = s.session.user;
+    const { data: me } = await sb.from("staff").select("role").eq("user_id", state.user.id).maybeSingle();
+    if (!me) return showLogin(`${state.user.email} 還不是營養師帳號。請管理者在「會員管理」把你設成營養師後，再重新整理這一頁。`);
+    state.role = me.role;
+    const { data: ready } = await sb.rpc("cms_deploy_ready");
+    state.deployReady = !!ready;
+    $("[data-me]").textContent = `${state.user.email}（${me.role === "owner" ? "管理者" : "營養師"}）`;
+    $$("[data-owner-only]").forEach((el) => { el.hidden = me.role !== "owner"; });
+    $("[data-boot]").hidden = true;
+    $("[data-login]").hidden = true;
+    $("[data-app]").hidden = false;
+    route();
+  };
+  $("[data-login-form]").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const { error } = await sb.auth.signInWithPassword({ email: String(f.get("email")).trim(), password: f.get("password") });
+    if (error) return showLogin(String(error.message).includes("Invalid login") ? "Email 或密碼不正確" : String(error.message).includes("not confirmed") ? "這個 Email 還沒完成驗證，請先到官網登入頁輸入驗證碼。" : errText(error));
+    start();
+  });
+  $("[data-logout]").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
+  addEventListener("hashchange", () => { if (!$("[data-app]").hidden) route(); });
+  start().catch((e) => showLogin(errText(e)));
+})();

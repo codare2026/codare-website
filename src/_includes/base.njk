@@ -16,7 +16,7 @@
   <meta property="og:title" content="{{ pageTitle or site.tagline }}">
   <meta property="og:description" content="{{ pageDesc }}">
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
-  <meta property="og:image" content="{{ site.url }}{{ cover or '/assets/img/logo.png' }}">
+  <meta property="og:image" content="{% if cover and cover.startsWith('http') %}{{ cover }}{% else %}{{ site.url }}{{ cover or '/assets/img/logo.png' }}{% endif %}">
   <meta name="theme-color" content="#FFFAF2">
   {%- if page.url and page.url != "/404.html" %}
   {%- set schemaCtx = { url: page.url, date: page.date, layout: layout, title: title, seo_title: seo_title, seo_description: seo_description, excerpt: excerpt, cover: cover, updated: updated, author: author, topic: topic, keywords: keywords, id: id } %}
