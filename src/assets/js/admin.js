@@ -59,31 +59,76 @@
   };
 
   /* ---------- image upload (Supabase Storage bucket "cms") ---------- */
-  const shrink = (file, maxW = 1800) => new Promise((resolve) => {
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 600 * 1024) return resolve(file);
+  // Every picture is resized and compressed in the browser before upload, so pages stay fast.
+  // w × h = the largest size the site ever shows it at (already 2× for sharp phone screens); kb = target file size.
+  const IMG = {
+    cover:  { w: 1600, h: 1000, kb: 220, size: "1600 × 1000（橫式 16:10）" },
+    inline: { w: 1200, h: 1600, kb: 180, size: "寬 1200" },
+    photo:  { w: 1200, h: 1200, kb: 180, size: "長邊 1200" },
+    poster: { w: 1080, h: 1350, kb: 220, size: "1080 × 1080（方形）或 1080 × 1350（直式 4:5）" },
+    avatar: { w: 600, h: 900, kb: 140, alpha: true, size: "600 × 900（直式 2:3，去背 PNG）" },
+    logo:   { w: 400, h: 200, kb: 50, alpha: true, size: "400 × 200（橫式，去背 PNG）" },
+  };
+  const imgHint = (preset, extra) => `建議 ${IMG[preset].size}。上傳後會自動縮小壓縮到約 ${IMG[preset].kb} KB 內，不用先自己處理。${extra ? " " + extra : ""}`;
+  const canWebp = (() => { try { return document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp"); } catch (e) { return false; } })();
+  const toBlob = (c, type, q) => new Promise((r) => c.toBlob(r, type, q));
+  const loadImg = (file) => new Promise((resolve, reject) => {
     const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, maxW / img.naturalWidth);
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.naturalWidth * scale);
-      c.height = Math.round(img.naturalHeight * scale);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(img.src);
-      // PNG keeps transparency (team illustrations, logos); photos become WebP
-      const type = file.type === "image/png" ? "image/png" : "image/webp";
-      c.toBlob((b) => resolve(b && b.size < file.size ? b : file), type, 0.86);
-    };
-    img.onerror = () => resolve(file);
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("這個檔案打不開，請換成 JPG 或 PNG"));
     img.src = URL.createObjectURL(file);
   });
-  const upload = async (file, folder) => {
-    const blob = await shrink(file);
-    const ext = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : blob.type === "image/gif" ? "gif" : "jpg";
-    const d = new Date();
-    const path = `${folder}/${d.getFullYear()}-${pad(d.getMonth() + 1)}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.${ext}`;
-    const { error } = await sb.storage.from("cms").upload(path, blob, { contentType: blob.type || file.type, cacheControl: "31536000" });
+  const shrink = async (file, preset = "photo") => {
+    const P = IMG[preset] || IMG.photo;
+    if (file.type === "image/gif") {
+      if (file.size > 1.5 * 1024 * 1024) throw new Error("GIF 動圖太大了（要小於 1.5 MB），請換成 JPG／PNG 或縮短動圖");
+      return file;
+    }
+    const img = await loadImg(file);
+    URL.revokeObjectURL(img.src);
+    let scale = Math.min(1, P.w / img.naturalWidth, P.h / img.naturalHeight);
+    // WebP keeps transparency and is small; browsers that can't make WebP get PNG (logos) or JPG (photos)
+    const type = canWebp ? "image/webp" : P.alpha ? "image/png" : "image/jpeg";
+    let best = null;
+    for (let round = 0; round < 4; round++) {
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const g = c.getContext("2d");
+      if (!P.alpha) { g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); }
+      g.imageSmoothingQuality = "high";
+      g.drawImage(img, 0, 0, c.width, c.height);
+      for (const q of type === "image/png" ? [1] : [0.82, 0.74, 0.66]) {
+        const b = await toBlob(c, type, q);
+        if (!b) continue;
+        best = Object.assign(b, { w: c.width, h: c.height });
+        if (b.size <= P.kb * 1024) return best;
+      }
+      scale *= 0.82; // still too heavy: make it a bit smaller and try again
+    }
+    return best || file;
+  };
+  const VIDEO_MAX_MB = 50;
+  const storagePath = (folder, ext) => { const d = new Date(); return `${folder}/${d.getFullYear()}-${pad(d.getMonth() + 1)}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.${ext}`; };
+  const putFile = async (blob, folder, ext) => {
+    const path = storagePath(folder, ext);
+    const { error } = await sb.storage.from("cms").upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
     if (error) throw error;
     return `${cfg.url}/storage/v1/object/public/cms/${path}`;
+  };
+  const kbText = (n) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`);
+  // returns { url, note } — note tells the dietitian what size it ended up
+  const upload = async (file, folder, preset) => {
+    const blob = await shrink(file, preset);
+    const ext = { "image/png": "png", "image/webp": "webp", "image/gif": "gif" }[blob.type] || "jpg";
+    const url = await putFile(blob, folder, ext);
+    return { url, note: blob.w ? `已縮成 ${blob.w} × ${blob.h}・${kbText(blob.size)}` : kbText(blob.size) };
+  };
+  const uploadVideo = async (file, folder) => {
+    if (!/^video\/(mp4|quicktime|webm)$/.test(file.type)) throw new Error("請上傳 MP4 或 MOV 影片");
+    if (file.size > VIDEO_MAX_MB * 1024 * 1024) throw new Error(`影片太大了（${kbText(file.size)}），要小於 ${VIDEO_MAX_MB} MB。比較長的影片請先發在 IG 或 YouTube，再貼連結`);
+    const url = await putFile(file, folder, { "video/quicktime": "mov", "video/webm": "webm" }[file.type] || "mp4");
+    return { url, note: kbText(file.size) };
   };
 
   /* ---------- schema-driven forms ---------- */
@@ -94,7 +139,7 @@
       case "number": { const v = $("input", el).value; return v === "" ? null : Number(v); }
       case "datetime": { const v = $("input", el).value; return v ? new Date(v).toISOString() : ""; }
       case "markdown": return el._mde ? el._mde.value() : $("textarea", el).value;
-      case "image": return $("input[type=hidden]", el).value;
+      case "image": case "video": return $("input[type=hidden]", el).value;
       case "list": return $$(":scope > .ad-list > .ad-item", el).map((item) => readFields(f.fields, item));
       case "strings": return $$(":scope > .ad-list > .ad-item input", el).map((i) => i.value.trim()).filter(Boolean);
       default: { const i = $("input, textarea, select", el); return i ? i.value : ""; }
@@ -141,28 +186,35 @@
             element: ta, spellChecker: false, status: false, autoDownloadFontAwesome: true, minHeight: "320px",
             toolbar: ["heading-2", "heading-3", "bold", "|", "unordered-list", "ordered-list", "quote", "|", "link", "upload-image", "table", "|", "preview", "side-by-side", "guide"],
             uploadImage: true, imageAccept: "image/png, image/jpeg, image/webp, image/gif",
-            imageUploadFunction: (file, ok, fail) => upload(file, ctx.folder || "articles").then(ok).catch((e) => fail(errText(e))),
-            imageTexts: { sbInit: "也可以把圖片拖進來", sbOnDragEnter: "放開就上傳", sbOnDrop: "上傳中…", sbProgress: "上傳中 #progress#", sbOnUploaded: "上傳完成" },
+            imageUploadFunction: (file, ok, fail) => upload(file, ctx.folder || "articles", "inline").then((r) => ok(r.url)).catch((e) => fail(errText(e))),
+            imageMaxSize: 30 * 1024 * 1024,
+            imageTexts: { sbInit: "也可以把圖片拖進來（會自動縮成寬 1200、約 180 KB）", sbOnDragEnter: "放開就上傳", sbOnDrop: "上傳中…", sbProgress: "上傳中 #progress#", sbOnUploaded: "上傳完成" },
           });
         });
         break;
       }
-      case "image": {
+      case "image": case "video": {
+        const isVideo = f.type === "video";
         const hidden = h("input", { type: "hidden", value: v });
-        const preview = h("img", { class: "ad-thumb", src: v || "", alt: "", hidden: !v });
-        const file = h("input", { type: "file", accept: "image/*", class: "ad-hidden" });
+        const preview = isVideo
+          ? h("video", { class: "ad-thumb", src: v || null, controls: true, preload: "metadata", muted: true, playsinline: true, hidden: !v })
+          : h("img", { class: "ad-thumb", src: v || "", alt: "", hidden: !v });
+        const file = h("input", { type: "file", accept: isVideo ? "video/mp4,video/quicktime,video/webm" : "image/png,image/jpeg,image/webp,image/gif", class: "ad-hidden" });
         const status = h("span", { class: "ad-small ad-muted" });
-        const clear = h("button", { type: "button", class: "ad-link", hidden: !v, onclick: () => { hidden.value = ""; preview.hidden = true; clear.hidden = true; } }, "移除");
+        const pick = h("button", { type: "button", class: "ad-btn", onclick: () => file.click() }, v ? (isVideo ? "換一支" : "換一張") : (isVideo ? "上傳影片" : "上傳圖片"));
+        const clear = h("button", { type: "button", class: "ad-link", hidden: !v, onclick: () => { hidden.value = ""; preview.hidden = true; clear.hidden = true; status.textContent = ""; } }, "移除");
         file.addEventListener("change", async () => {
           const f0 = file.files[0]; file.value = "";
           if (!f0) return;
-          status.textContent = "上傳中…";
+          status.textContent = isVideo ? "影片上傳中，請稍等…" : "壓縮上傳中…";
+          pick.disabled = true;
           try {
-            const u = await upload(f0, ctx.folder || "images");
-            hidden.value = u; preview.src = u; preview.hidden = false; clear.hidden = false; status.textContent = "";
+            const r = isVideo ? await uploadVideo(f0, ctx.folder || "videos") : await upload(f0, ctx.folder || "images", f.img);
+            hidden.value = r.url; preview.src = r.url; preview.hidden = false; clear.hidden = false; status.textContent = r.note;
           } catch (e) { status.textContent = errText(e); }
+          pick.disabled = false;
         });
-        add(wrap, label, h("div", { class: "ad-image" }, preview, h("div", {}, h("button", { type: "button", class: "ad-btn", onclick: () => file.click() }, v ? "換一張" : "上傳圖片"), " ", clear, " ", status), file, hidden), hint);
+        add(wrap, label, h("div", { class: "ad-image" }, preview, h("div", {}, pick, " ", clear, " ", status), file, hidden), hint);
         break;
       }
       case "list": case "strings": {
@@ -215,7 +267,7 @@
     { name: "author", label: "作者", type: "select", options: teamOptions() },
     { name: "date", label: "發布時間", type: "datetime", hint: "設成未來的時間就會排程，到時間自動上架（最晚延遲約 1 小時）" },
     { name: "excerpt", label: "摘要", type: "textarea", wide: true, hint: "顯示在文章列表與首頁，約 50 字" },
-    { name: "cover", label: "封面照片", type: "image", hint: "建議 1600 × 1000（橫式 16:10）" },
+    { name: "cover", label: "封面照片", type: "image", img: "cover", hint: imgHint("cover", "重點放中間，列表的小卡會裁切兩側。") },
     { name: "cover_alt", label: "照片說明（替代文字）", hint: "一句話描述照片內容" },
     { name: "youtube", label: "YouTube 影片網址", wide: true, hint: "會顯示在文章最上方" },
     { name: "body", label: "內文", type: "markdown", hint: "可以從 Google 文件複製貼上；工具列可插入圖片和表格" },
@@ -236,15 +288,24 @@
     { name: "date", label: "活動日期", type: "date" },
     { name: "location", label: "地點" },
     { name: "partner", label: "合作單位" },
-    { name: "cover", label: "封面照片", type: "image", hint: "建議 1600 × 1000（橫式 16:10）" },
-    { name: "gallery", label: "更多照片", type: "list", item: "張", fields: [{ name: "image", label: "照片", type: "image" }, { name: "caption", label: "說明" }] },
-    { name: "body", label: "活動紀錄", type: "markdown" },
+    { name: "cover", label: "封面照片", type: "image", img: "cover", hint: imgHint("cover") },
+    { name: "cover_caption", label: "封面照片說明", wide: true, hint: "顯示在封面照片下方的小字，可以不填" },
+    { name: "body", label: "活動紀錄", type: "markdown", hint: "內文裡也可以插入照片" },
+    { name: "gallery", label: "更多照片", type: "list", item: "張", hint: "照片會排在活動紀錄下方，每張都可以加一行說明小字", fields: [
+      { name: "image", label: "照片", type: "image", img: "photo", hint: imgHint("photo") },
+      { name: "caption", label: "照片說明", type: "textarea", rows: 2, hint: "顯示在這張照片下方的小字，例如「現場學員一起練習看營養標示」" },
+    ] },
+    { name: "media", label: "影片與 IG 貼文", type: "list", item: "則", hint: "每一則選一種：貼 IG 貼文／Reels 或 YouTube 的網址，或直接上傳短影片", fields: [
+      { name: "link", label: "IG 或 YouTube 網址", wide: true, hint: "例如 https://www.instagram.com/p/xxxx/ 或 https://youtu.be/xxxx。IG 帳號要是公開的才看得到" },
+      { name: "video", label: "或上傳影片", type: "video", wide: true, hint: `MP4／MOV，${VIDEO_MAX_MB} MB 以下，建議 1 分鐘內。影片很吃流量，長的影片請發在 IG 或 YouTube 再貼連結` },
+      { name: "caption", label: "說明", type: "textarea", rows: 2, wide: true, hint: "顯示在下方的小字，可以不填" },
+    ] },
     { name: "draft", label: "先隱藏（不在網站顯示）", type: "checkbox" },
   ];
   const TEAM = [
     { name: "name", label: "名字", required: true, hint: "例如 海獅營養師" },
     { name: "role", label: "職稱", default: "營養師" },
-    { name: "avatar", label: "插畫或照片", type: "image", hint: "去背 PNG，600 × 900（直式 2:3），腳底貼齊下緣" },
+    { name: "avatar", label: "插畫或照片", type: "image", img: "avatar", hint: imgHint("avatar", "腳底貼齊下緣。") },
     { name: "order", label: "排列順序", type: "number", default: 9 },
     { name: "education", label: "學歷" },
     { name: "specialty", label: "專長", hint: "用「、」分隔" },
@@ -270,7 +331,7 @@
       { name: "label", label: "小標籤", default: "近期活動" },
       { name: "date_text", label: "時間地點", hint: "例如 11/5（四）14:00–16:00・台北" },
       { name: "text", label: "活動說明", type: "textarea", wide: true, hint: "按 Enter 換行，網站上也會換行" },
-      { name: "image", label: "活動圖片", type: "image", hint: "海報或照片，會完整顯示不裁切" },
+      { name: "image", label: "活動圖片", type: "image", img: "poster", hint: imgHint("poster", "海報會完整顯示不裁切。") },
       { name: "button_text", label: "按鈕文字", default: "了解活動詳情" },
       { name: "link", label: "按鈕連結", wide: true },
       { name: "banner", label: "顯示首頁橫幅", type: "checkbox", default: true },
@@ -283,7 +344,7 @@
     { name: "partners", label: "合作夥伴", type: "list", item: "個夥伴", keepEmpty: true, fields: [
       { name: "name", label: "名稱" },
       { name: "url", label: "網址" },
-      { name: "logo", label: "Logo", type: "image", hint: "去背 PNG 橫式 Logo，放上前請先取得對方同意" },
+      { name: "logo", label: "Logo", type: "image", img: "logo", hint: imgHint("logo", "放上前請先取得對方同意。") },
     ] },
   ];
 
@@ -355,6 +416,18 @@
       if (entry.slug) $("input", form).disabled = true;
     }
     form.append(formEl(schema, values, C));
+    // what saving will do right now: publish, schedule, or keep hidden
+    const mode = () => {
+      const d = $("[data-field=draft] input", form);
+      if (d && d.checked) return "hidden";
+      const t = col === "articles" && $("[data-field=date] input", form);
+      if (t && t.value && new Date(t.value) > new Date()) return "scheduled";
+      return "live";
+    };
+    const LABEL = { hidden: "儲存（先不公開）", scheduled: "排程發布", live: entry.slug ? "儲存並更新網站" : "發布" };
+    const syncLabel = () => $$("[data-save]", main).forEach((b) => { b.textContent = LABEL[mode()]; });
+    form.addEventListener("input", syncLabel);
+    form.addEventListener("change", syncLabel);
     const save = async (e) => {
       e && e.preventDefault();
       const out = readFields(schema, form);
@@ -373,13 +446,18 @@
       // keep fields this form doesn't show (so nothing written by older tools gets lost)
       const data = { ...entry.data, ...out };
       schema.forEach((f) => { if (!(f.name in out) && f.name !== "body") delete data[f.name]; });
-      const btn = $("[data-save]", main);
-      btn.disabled = true;
+      const btns = $$("[data-save]", main);
+      btns.forEach((b) => { b.disabled = true; });
       const { error } = await sb.from("cms_entries").upsert({ collection: col, slug: key, data, body }, { onConflict: "collection,slug" });
-      btn.disabled = false;
+      btns.forEach((b) => { b.disabled = false; });
       if (error) return toast(errText(error), "error");
       entry = { slug: key, data, body };
-      toast(savedMsg());
+      const m = mode();
+      toast(m === "hidden" ? "已儲存，網站上看不到（勾掉「先隱藏」再存就會上線）。"
+        : m === "scheduled" ? `已排程！${dateText(data.date)} 會自動上架。`
+        : savedMsg().replace("已儲存！", "已發布！"));
+      LABEL.live = "儲存並更新網站";
+      syncLabel();
       history.replaceState(null, "", `#${col}/${key}`);
     };
     const remove = async () => {
@@ -397,9 +475,11 @@
         live ? h("a", { class: "ad-btn", href: live, target: "_blank", rel: "noopener" }, "看網站上的樣子") : null,
         entry.slug ? h("button", { class: "ad-btn is-danger", type: "button", onclick: remove }, "刪除") : null,
         h("button", { class: "ad-btn ad-btn-primary", type: "button", "data-save": true, onclick: save }, "儲存")),
+      col === "team" ? null : h("p", { class: "ad-note" }, "按下發布就會直接上線（約 3 分鐘內網站更新）。還沒寫完就勾「先隱藏」；文章把發布時間設在未來就是排程。"),
       form,
-      h("div", { class: "ad-savebar" }, h("button", { class: "ad-btn ad-btn-primary", type: "button", onclick: save }, "儲存")),
+      h("div", { class: "ad-savebar" }, h("button", { class: "ad-btn ad-btn-primary", type: "button", "data-save": true, onclick: save }, "儲存")),
     );
+    syncLabel();
   };
 
   // Single settings documents

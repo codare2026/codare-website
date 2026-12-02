@@ -11,14 +11,36 @@ layout: base.njk
       <p class="byline-meta"><time datetime="{{ page.date | dateIso }}">{{ page.date | dateDot }}</time>{% if location %}　·　{{ location }}{% endif %}{% if partner %}　·　與 {{ partner }}{% endif %}</p>
     </div>
   </header>
-  {% if cover %}<figure class="container narrow article-cover reveal"><img src="{{ cover }}" alt="{{ title }}"></figure>{% endif %}
+  {% if cover %}<figure class="container narrow article-cover reveal"><img src="{{ cover }}" alt="{{ cover_caption or title }}">{% if cover_caption %}<figcaption>{{ cover_caption }}</figcaption>{% endif %}</figure>{% endif %}
   <div class="container narrow prose">
     {{ content | safe }}
   </div>
   {% if gallery and gallery.length %}
   <div class="container gallery">
-    {%- for g in gallery %}<figure class="reveal"><img src="{{ g.image or g }}" alt="{{ g.caption or title }}" loading="lazy">{% if g.caption %}<figcaption>{{ g.caption }}</figcaption>{% endif %}</figure>{% endfor %}
+    {%- for g in gallery %}{% set src = g if g is string else g.image %}{% if src %}<figure class="reveal"><img src="{{ src }}" alt="{{ g.caption or title }}" loading="lazy">{% if g.caption %}<figcaption>{{ g.caption }}</figcaption>{% endif %}</figure>{% endif %}{% endfor %}
   </div>
+  {% endif %}
+  {% if media and media.length %}
+  <div class="container event-media">
+    {%- for m in media %}
+    {%- set ig = m.link | igPermalink %}{% set yt = m.link | youtubeId %}
+    {%- if ig or yt or m.video or m.link %}
+    <figure class="event-media-item reveal{% if ig %} is-ig{% endif %}">
+      {%- if m.video %}
+      <video class="event-video" src="{{ m.video }}" controls playsinline preload="metadata"></video>
+      {%- elif ig %}
+      <blockquote class="instagram-media" data-instgrm-permalink="{{ ig }}?utm_source=ig_embed" data-instgrm-version="14"><a href="{{ ig }}" target="_blank" rel="noopener">在 Instagram 上看這則貼文 →</a></blockquote>
+      {%- elif yt %}
+      <div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/{{ yt }}" title="{{ m.caption or title }}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+      {%- else %}
+      <a class="btn btn-soft" href="{{ m.link }}" target="_blank" rel="noopener">看看這則分享 →</a>
+      {%- endif %}
+      {%- if m.caption %}<figcaption>{{ m.caption }}</figcaption>{% endif %}
+    </figure>
+    {%- endif %}
+    {%- endfor %}
+  </div>
+  {%- if media | anyInstagram %}<script async src="https://www.instagram.com/embed.js"></script>{% endif %}
   {% endif %}
   <div class="container narrow">
     {{ ui.collab(site, pages.partners.collab) }}

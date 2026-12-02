@@ -7,9 +7,6 @@ export default function (eleventyConfig) {
   eleventyConfig.addPlugin(EleventyHtmlBasePlugin);
 
   eleventyConfig.addPassthroughCopy("src/assets");
-  // Decap CMS editor is copied as-is; the dashboard at /admin/ is a template
-  eleventyConfig.addPassthroughCopy("src/admin/edit");
-  eleventyConfig.ignores.add("src/admin/edit/**");
   eleventyConfig.addPassthroughCopy({ "src/robots.txt": "robots.txt" });
   // Custom domain for GitHub Pages
   eleventyConfig.addPassthroughCopy({ "src/CNAME": "CNAME" });
@@ -111,6 +108,12 @@ export default function (eleventyConfig) {
     const m = String(url || "").match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
     return m ? m[1] : "";
   });
+  // Instagram post / Reel address in its canonical form, or "" when the link isn't one
+  eleventyConfig.addFilter("igPermalink", (url = "") => {
+    const m = String(url || "").match(/instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/);
+    return m ? `https://www.instagram.com/${m[1] === "reels" ? "reel" : m[1]}/${m[2]}/` : "";
+  });
+  eleventyConfig.addFilter("anyInstagram", (items = []) => (items || []).some((m) => m && !m.video && /instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\//.test(m.link || "")));
   eleventyConfig.addFilter("isNew", (date, days = 14) => Date.now() - new Date(date) < days * 86400000);
   // schema.org JSON-LD for the page (see lib/schema.js)
   eleventyConfig.addFilter("schema", (ctx, site, pages, topics, team) => buildSchema(ctx, site, pages, topics.topics, team));
