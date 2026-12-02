@@ -46,11 +46,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Optimize images and CSS
+      # The original fonts (from Google's own font repository), kept between deploys
+      - uses: actions/cache@v4
+        with:
+          path: .fonts
+          key: fonts-v1
+      - name: Optimize images, fonts and CSS
         continue-on-error: true
         run: |
-          pip install --quiet pillow
-          python scripts/optimize.py _site
+          pip install --quiet pillow fonttools brotli
+          mkdir -p .fonts
+          G=https://github.com/google/fonts/raw/main/ofl
+          [ -s .fonts/Huninn-Regular.ttf ] || curl -sfL -o .fonts/Huninn-Regular.ttf "$G/huninn/Huninn-Regular.ttf" || true
+          [ -s ".fonts/NotoSansTC[wght].ttf" ] || curl -sfL -o ".fonts/NotoSansTC[wght].ttf" "$G/notosanstc/NotoSansTC%5Bwght%5D.ttf" || true
+          [ -s ".fonts/Quicksand[wght].ttf" ] || curl -sfL -o ".fonts/Quicksand[wght].ttf" "$G/quicksand/Quicksand%5Bwght%5D.ttf" || true
+          python scripts/optimize.py _site .fonts
       - name: Sync ports to Supabase
         # A sync problem must never stop the site from going live
         continue-on-error: true

@@ -7,9 +7,11 @@ Runs after Eleventy on every deploy (see .github/workflows/deploy.yml):
     sharing previews (og:image), so nothing in the admin or repo changes.
   * Images get width/height so the page doesn't jump while they load.
   * CSS files are minified.
+  * With a font folder (second argument), fonts are cut down to the characters
+    the site uses and served from the site instead of Google Fonts (fonts.py).
 
 Never blocks a deploy: any problem is printed as a GitHub warning and skipped.
-Usage: python3 scripts/optimize.py [_site]
+Usage: python3 scripts/optimize.py [_site] [folder with the original fonts]
 """
 import html
 import os
@@ -138,3 +140,12 @@ for root, _, files in os.walk(SITE):
 
 count = sum(1 for v in done.values() if v and v[0])
 print(f"Optimized {count} images on {pages} pages: {saved[0] / 1048576:.1f} MB -> {saved[1] / 1048576:.1f} MB")
+
+# Fonts: only the characters the site uses, served from here (see fonts.py)
+if len(sys.argv) > 2:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import fonts
+        fonts.build(SITE, sys.argv[2], lambda msg: print(f"::warning::{msg}"))
+    except Exception as e:  # keep Google Fonts rather than break the deploy
+        print(f"::warning::Fonts were not self-hosted: {e}")

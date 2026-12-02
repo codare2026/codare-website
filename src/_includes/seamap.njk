@@ -6,7 +6,7 @@
 <div class="seamap-scroll" data-seamap-scroll>
   <div class="seamap" data-seamap data-w="{{ W }}" data-h="{{ Hh }}" style="aspect-ratio: {{ W }} / {{ Hh }};">
     <script type="application/json" data-sea>{{ oceanmap.sea | scriptJson | safe }}</script>
-    <img class="seamap-img" src="/assets/img/ocean/seamap.webp" width="{{ W }}" height="{{ Hh }}" alt="口袋營養獅的五大洋海圖" fetchpriority="high">
+    <img class="seamap-img" src="/assets/img/ocean/seamap.webp" srcset="/assets/img/ocean/seamap-1000.webp 1000w, /assets/img/ocean/seamap-1600.webp 1600w, /assets/img/ocean/seamap.webp 2000w" sizes="(max-width: 900px) 860px, min(1320px, 100vw)" width="{{ W }}" height="{{ Hh }}" alt="口袋營養獅的五大洋海圖" fetchpriority="high">
     <span class="taiwan-label" style="--x: {{ oceanmap.taiwan.x / W * 100 }}%; --y: {{ oceanmap.taiwan.y / Hh * 100 }}%;">台灣</span>
 
     {%- for t in topics.topics %}{% set o = oceanmap.oceans[t.slug] %}{% if o %}
