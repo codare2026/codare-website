@@ -341,6 +341,11 @@ b, strong { font-weight: 700; }
 .profile-role { color: var(--muted); }
 .profile-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .profile-text .prose { padding-top: 6px; }
+.creds { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 10px; }
+.cred { background: var(--card); border: var(--dotted); border-radius: var(--radius-sm); padding: 14px 18px; }
+.cred-title { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--lake); letter-spacing: .1em; margin: 0 0 8px; }
+.cred ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; font-size: 14px; line-height: 1.6; }
+.cred li::marker { color: var(--lake); }
 
 /* ---------- Run with you page ---------- */
 .runwith-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: start; }

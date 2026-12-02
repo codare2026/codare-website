@@ -114,6 +114,10 @@ export default function (eleventyConfig) {
     return m ? `https://www.instagram.com/${m[1] === "reels" ? "reel" : m[1]}/${m[2]}/` : "";
   });
   eleventyConfig.addFilter("anyInstagram", (items = []) => (items || []).some((m) => m && !m.video && /instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\//.test(m.link || "")));
+  // A list field that may still be one sentence joined by 「、」 (older team entries)
+  eleventyConfig.addFilter("toList", (v) =>
+    (Array.isArray(v) ? v : String(v || "").split(/[、\n]/)).map((x) => String(x).trim()).filter(Boolean)
+  );
   eleventyConfig.addFilter("isNew", (date, days = 14) => Date.now() - new Date(date) < days * 86400000);
   // schema.org JSON-LD for the page (see lib/schema.js)
   eleventyConfig.addFilter("schema", (ctx, site, pages, topics, team) => buildSchema(ctx, site, pages, topics.topics, team));

@@ -234,7 +234,7 @@
           number();
         };
         const number = () => $$(":scope > .ad-item", list).forEach((it, i) => { $(".ad-item-no", it).textContent = `${f.item || ""} ${i + 1}`; });
-        (Array.isArray(v) ? v : []).forEach(addItem);
+        (Array.isArray(v) ? v : f.type === "strings" && typeof v === "string" && v.trim() ? v.split(/[、\n]/).map((x) => x.trim()).filter(Boolean) : []).forEach(addItem);
         wrap.classList.add("is-wide");
         add(wrap, label, hint, list, h("button", { type: "button", class: "ad-btn", onclick: () => addItem(f.type === "strings" ? "" : { ...(f.newItem || {}) }) }, `＋ 新增${f.item || ""}`));
         break;
@@ -307,7 +307,9 @@
     { name: "role", label: "職稱", default: "營養師" },
     { name: "avatar", label: "插畫或照片", type: "image", img: "avatar", hint: imgHint("avatar", "腳底貼齊下緣。") },
     { name: "order", label: "排列順序", type: "number", default: 9 },
-    { name: "education", label: "學歷" },
+    { name: "education", label: "學歷", type: "strings", item: "筆", hint: "一行一筆，例如「臺灣師範大學 營養科學碩士學位學程」" },
+    { name: "experience", label: "經歷", type: "strings", item: "筆", hint: "一行一筆，例如「○○醫院 臨床營養師（2019–2023）」" },
+    { name: "licenses", label: "證照", type: "strings", item: "張", hint: "一行一張，例如「中華民國營養師證書」「糖尿病衛教師」" },
     { name: "specialty", label: "專長", hint: "用「、」分隔" },
     { name: "greeting", label: "一句招呼語", wide: true, hint: "顯示在插畫旁的對話框" },
     { name: "body", label: "自我介紹", type: "markdown" },

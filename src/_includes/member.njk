@@ -11,9 +11,20 @@ layout: base.njk
     <div class="profile-text">
       <p class="eyebrow">{{ pages.about.member.en }}</p>
       <h1>{{ name }}</h1>
-      <p class="profile-role">{{ role }}{% if education %}　·　{{ education }}{% endif %}</p>
+      <p class="profile-role">{{ role }}</p>
       {% if specialty %}<p class="profile-tags">{% for s in specialty.split("、") %}<span class="tag tag-soft">{{ s }}</span>{% endfor %}</p>{% endif %}
       <div class="prose">{{ content | safe }}</div>
+      {%- set creds = [["學歷", "🎓", education | toList], ["經歷", "🧭", experience | toList], ["證照", "📜", licenses | toList]] %}
+      {%- if (education | toList).length or (experience | toList).length or (licenses | toList).length %}
+      <div class="creds">
+        {%- for c in creds %}{% if c[2].length %}
+        <div class="cred">
+          <h2 class="cred-title"><span aria-hidden="true">{{ c[1] }}</span>{{ c[0] }}</h2>
+          <ul>{% for x in c[2] %}<li>{{ x }}</li>{% endfor %}</ul>
+        </div>
+        {%- endif %}{% endfor %}
+      </div>
+      {%- endif %}
     </div>
   </div>
 </section>
