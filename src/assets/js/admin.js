@@ -552,15 +552,131 @@
     );
   };
 
+  /* ---------- dashboard ---------- */
+  const ago = (iso) => {
+    if (!iso) return "";
+    const m = Math.round((Date.now() - new Date(iso)) / 60000);
+    if (m < 1) return "剛剛";
+    if (m < 60) return `${m} 分鐘前`;
+    if (m < 24 * 60) return `${Math.round(m / 60)} 小時前`;
+    return `${Math.round(m / 1440)} 天前`;
+  };
+  const dayOnly = (v) => (v ? String(v).slice(0, 10) : "");
+  const showingNow = (x) => { const t = today(); return (!x.start || dayOnly(x.start) <= t) && (!x.end || dayOnly(x.end) >= t); };
+  const expired = (x) => x.end && dayOnly(x.end) < today();
+  const COL_NAME = { articles: "文章", events: "靠港紀錄", team: "營養師" };
+
+  const dashboardView = async () => {
+    main.replaceChildren(header("總覽"), h("p", { class: "ad-muted" }, "讀取中…"));
+    const [ent, docs, mem] = await Promise.all([
+      sb.from("cms_entries").select("collection,slug,data,updated_at,updated_by"),
+      sb.from("cms_docs").select("key,data,updated_at,updated_by"),
+      sb.rpc("admin_members"),
+    ]);
+    if (ent.error) return main.replaceChildren(header("總覽"), h("p", { class: "ad-msg" }, errText(ent.error)));
+    const entries = ent.data || [];
+    const D = Object.fromEntries((docs.data || []).map((d) => [d.key, d.data || {}]));
+    const members = mem.data || [];
+    const who = Object.fromEntries(members.map((m) => [m.id, m.nickname || "營養師"]));
+    const of = (c) => entries.filter((e) => e.collection === c);
+    const arts = of("articles"), events = of("events"), team = of("team");
+    const now = new Date();
+    const live = arts.filter((a) => !a.data.draft && !(a.data.date && new Date(a.data.date) > now));
+    const scheduled = arts.filter((a) => !a.data.draft && a.data.date && new Date(a.data.date) > now)
+      .sort((a, b) => String(a.data.date).localeCompare(String(b.data.date)));
+    const drafts = arts.filter((a) => a.data.draft);
+    const weekAgo = Date.now() - 7 * 86400000;
+    const newMembers = members.filter((m) => new Date(m.created_at) > weekAgo).length;
+    const stampsTotal = members.reduce((n, m) => n + (m.stamps || 0), 0);
+    const ann = D.announcements || {}, annItems = ann.items || [];
+    const annOn = ann.enabled === false ? [] : annItems.filter(showingNow);
+    const promos = (D.promo && D.promo.items) || [];
+    const promoOn = promos.filter((p) => p.enabled && showingNow(p));
+    const partners = (D.partners && D.partners.partners) || [];
+
+    // things worth doing, most useful first
+    const todo = [];
+    const pushTodo = (text, href, list) => { if (list.length) todo.push({ text: text(list.length), href, names: list.map((e) => e.data ? (e.data.title || e.data.name || e.slug) : (e.title || e.text || e.name || "")).slice(0, 4) }); };
+    pushTodo((n) => `${n} 篇文章還沒有小測驗，讀者沒辦法集章`, "#articles", live.filter((a) => !(a.data.questions || []).length));
+    pushTodo((n) => `${n} 篇文章沒有封面照片`, "#articles", live.filter((a) => !a.data.cover));
+    pushTodo((n) => `${n} 篇文章沒有摘要（列表和分享時會不好看）`, "#articles", live.filter((a) => !a.data.excerpt));
+    pushTodo((n) => `${n} 篇文章沒有港口名稱，地圖上會用標題代替`, "#articles", live.filter((a) => !a.data.port_name));
+    pushTodo((n) => `${n} 篇草稿還沒發布`, "#articles", drafts);
+    pushTodo((n) => `${n} 位營養師的介紹還沒寫完（招呼語、學歷、經歷或證照）`, "#team",
+      team.filter((t) => !t.data.greeting || !(t.data.education || "").length || !(t.data.experience || []).length || !(t.data.licenses || []).length));
+    pushTodo((n) => `${n} 則跑馬燈已經過期，可以刪掉或換新的`, "#announcements", annItems.filter(expired));
+    pushTodo((n) => `${n} 個活動已經結束，記得關掉或寫一篇靠港紀錄`, "#promo", promos.filter((p) => p.enabled && expired(p)));
+    pushTodo((n) => `${n} 個合作夥伴沒有 Logo`, "#partners", partners.filter((p) => !p.logo));
+    const lastEvent = events.filter((e) => !e.data.draft).map((e) => e.data.date).sort().pop();
+    if (!lastEvent || new Date(lastEvent) < Date.now() - 60 * 86400000)
+      todo.push({ text: lastEvent ? `靠港紀錄上一次是 ${dateText(lastEvent)}，最近有講座或活動可以分享嗎？` : "還沒有靠港紀錄，辦完講座或活動記得放照片", href: "#events/new", names: [] });
+    if (!annOn.length) todo.push({ text: "現在沒有正在顯示的跑馬燈", href: "#announcements", names: [] });
+
+    const recent = [...entries.map((e) => ({ t: e.updated_at, by: e.updated_by, text: `${COL_NAME[e.collection]}「${e.data.title || e.data.name || e.slug}」`, href: `#${e.collection}/${e.slug}` })),
+      ...(docs.data || []).map((d) => ({ t: d.updated_at, by: d.updated_by, text: { announcements: "跑馬燈", promo: "活動橫幅／彈窗", partners: "合作夥伴" }[d.key], href: `#${d.key}` }))]
+      .filter((r) => r.t).sort((a, b) => String(b.t).localeCompare(String(a.t))).slice(0, 6);
+
+    const stat = (num, label, sub, href) => h("a", { class: "ad-stat", href }, h("b", {}, String(num)), h("span", {}, label), sub ? h("small", {}, sub) : null);
+    const site = h("div", { class: "ad-site" }, h("span", { class: "ad-dot" }), h("span", { "data-site-status": true }, "正在檢查網站狀態…"));
+    const card = (title, ...kids) => h("section", { class: "ad-card" }, h("h2", {}, title), ...kids);
+
+    main.replaceChildren(
+      header(`${state.nickname ? state.nickname + "，" : ""}歡迎回來 👋`,
+        h("a", { class: "ad-btn", href: "/", target: "_blank", rel: "noopener" }, "看官網 ↗"),
+        h("a", { class: "ad-btn ad-btn-primary", href: "#articles/new" }, "＋ 寫新文章")),
+      site,
+      h("div", { class: "ad-stats" },
+        stat(live.length, "篇文章上線中", scheduled.length || drafts.length ? `排程 ${scheduled.length}・草稿 ${drafts.length}` : null, "#articles"),
+        stat(members.length, "位航海護照會員", newMembers ? `這週新加入 ${newMembers} 位` : "這週還沒有新會員", "#members"),
+        stat(stampsTotal, "個章被集走", members.length ? `平均每人 ${(stampsTotal / members.length).toFixed(1)} 個` : null, "#members"),
+        stat(annOn.length + promoOn.length, "則宣傳正在顯示", `跑馬燈 ${annOn.length}・活動 ${promoOn.length}`, "#promo")),
+      h("div", { class: "ad-cols" },
+        card(`可以做的事${todo.length ? `（${todo.length}）` : ""}`,
+          todo.length
+            ? h("ul", { class: "ad-todo" }, todo.map((t) => h("li", {}, h("a", { href: t.href }, t.text, " →"), t.names.length ? h("small", {}, t.names.join("、")) : null)))
+            : h("p", { class: "ad-muted" }, "都處理好了，太棒了 🎉")),
+        h("div", { class: "ad-stack" },
+          card("即將上架",
+            scheduled.length
+              ? h("ul", { class: "ad-plain" }, scheduled.slice(0, 5).map((a) => h("li", {}, h("a", { href: `#articles/${a.slug}` }, a.data.title || a.slug), h("small", {}, dateText(a.data.date)))))
+              : h("p", { class: "ad-muted" }, "目前沒有排程的文章。把發布時間設在未來，就能先寫好、到時間自動上架。")),
+          card("最近的修改",
+            recent.length
+              ? h("ul", { class: "ad-plain" }, recent.map((r) => h("li", {}, h("a", { href: r.href }, r.text), h("small", {}, `${who[r.by] || ""} ${ago(r.t)}`.trim()))))
+              : h("p", { class: "ad-muted" }, "還沒有修改紀錄")))),
+      h("p", { class: "ad-muted ad-small" }, "首頁標語、按鈕文字這些固定文字，請跟 Claude 說要改什麼。"),
+    );
+    checkSite($("[data-site-status]", main));
+  };
+
+  // Last site update, from the public GitHub Actions list (no key needed)
+  const checkSite = async (el) => {
+    const dot = el.previousElementSibling;
+    try {
+      const r = await fetch("https://api.github.com/repos/codare2026/codare-website/actions/workflows/deploy.yml/runs?per_page=1", { headers: { Accept: "application/vnd.github+json" } });
+      if (!r.ok) throw new Error(r.status);
+      const run = ((await r.json()).workflow_runs || [])[0];
+      if (!run) throw new Error("none");
+      if (run.status !== "completed") { dot.dataset.s = "busy"; el.textContent = `網站正在更新中（${ago(run.created_at)}開始，大約 2～3 分鐘）`; return; }
+      if (run.conclusion === "success") { dot.dataset.s = "ok"; el.textContent = `網站正常運作中・上次更新 ${ago(run.updated_at)}`; return; }
+      dot.dataset.s = "bad";
+      el.textContent = `上次更新沒有成功（${ago(run.updated_at)}），網站還是顯示前一版。請跟 Claude 說一聲。`;
+    } catch (e) {
+      dot.dataset.s = "";
+      el.textContent = "暫時查不到網站更新狀態（不影響編輯）";
+    }
+  };
+
   /* ---------- routing ---------- */
   const route = () => {
-    const [tab, slug] = (location.hash.slice(1) || "articles").split("/");
+    const [tab, slug] = (location.hash.slice(1) || "home").split("/");
     $$("[data-tab]").forEach((a) => a.classList.toggle("is-on", a.dataset.tab === tab));
     window.scrollTo(0, 0);
     if (COLLECTIONS[tab]) return slug ? editView(tab, slug === "new" ? null : slug) : listView(tab);
     if (DOCS[tab]) return docView(tab);
     if (tab === "members") return membersView();
-    location.hash = "articles";
+    if (tab === "home") return dashboardView();
+    location.hash = "home";
   };
 
   /* ---------- sign in ---------- */
@@ -579,6 +695,9 @@
     const { data: me } = await sb.from("staff").select("role").eq("user_id", state.user.id).maybeSingle();
     if (!me) return showLogin(`${state.user.email} 還不是營養師帳號。請管理者在「會員管理」把你設成營養師後，再重新整理這一頁。`);
     state.role = me.role;
+    sb.from("members").select("nickname").eq("id", state.user.id).maybeSingle().then(({ data: m }) => {
+      if (m && m.nickname) { state.nickname = m.nickname; if ((location.hash.slice(1) || "home") === "home") { const t = $(".ad-head h1", main); if (t) t.textContent = `${m.nickname}，歡迎回來 👋`; } }
+    });
     const { data: ready } = await sb.rpc("cms_deploy_ready");
     state.deployReady = !!ready;
     $("[data-me]").textContent = `${state.user.email}（${me.role === "owner" ? "管理者" : "營養師"}）`;

@@ -41,8 +41,9 @@ eleventyExcludeFromCollections: true
   {#- 後台主畫面 -#}
   <div class="ad-app" data-app hidden>
     <aside class="ad-side">
-      <a class="ad-brand" href="/" target="_blank" rel="noopener"><img src="/assets/img/seal.png" alt=""><span>編輯後台</span></a>
+      <a class="ad-brand" href="#home"><img src="/assets/img/seal.png" alt=""><span>編輯後台</span></a>
       <nav class="ad-nav" data-nav>
+        <a href="#home" data-tab="home">🏠 總覽</a>
         <a href="#articles" data-tab="articles">📝 文章</a>
         <a href="#announcements" data-tab="announcements">📣 跑馬燈</a>
         <a href="#promo" data-tab="promo">🎉 活動橫幅／彈窗</a>
@@ -52,6 +53,7 @@ eleventyExcludeFromCollections: true
         <a href="#members" data-tab="members">👥 會員管理</a>
       </nav>
       <div class="ad-me">
+        <a href="/" target="_blank" rel="noopener">看官網 ↗</a>
         <span data-me></span>
         <button class="ad-link" type="button" data-logout>登出</button>
       </div>
