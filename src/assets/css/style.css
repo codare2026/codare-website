@@ -306,10 +306,12 @@ b, strong { font-weight: 700; }
 /* ---------- About / events / profile ---------- */
 .about-lead { max-width: 40em; margin: 0 auto; text-align: center; font-size: 19px; font-weight: 300; line-height: 2; color: var(--body); }
 .partner-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 200px)); justify-content: center; gap: 16px; }
-.partner { height: 96px; background: var(--card); border-radius: 22px; box-shadow: var(--shadow); display: grid; place-items: center; padding: 14px; }
+.partner { height: 96px; background: var(--card); border-radius: 22px; box-shadow: var(--shadow); display: grid; place-items: center; padding: 14px; transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s; }
 .partner a { display: grid; place-items: center; width: 100%; height: 100%; color: var(--ink); text-decoration: none; }
-.partner img { max-height: 60px; width: auto; filter: grayscale(1); opacity: .8; transition: filter .3s, opacity .3s; }
-.partner:hover img { filter: none; opacity: 1; }
+.partner img { max-height: 60px; width: auto; transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+.partner:hover, .partner:focus-within { transform: translateY(-4px) scale(1.04); box-shadow: 0 14px 30px rgba(10, 79, 89, .16); }
+.partner:hover img, .partner:focus-within img { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .partner, .partner img { transition: none; } .partner:hover, .partner:focus-within, .partner:hover img, .partner:focus-within img { transform: none; } }
 .collab {
   display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
   margin-top: 48px; padding: 32px 40px; background: var(--pale); border-radius: 32px;
