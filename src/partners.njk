@@ -10,13 +10,12 @@ eleventyComputed:
 {%- set kinds = ["講座", "活動", "品牌合作"] -%}
 <section class="page-head">
   <div class="container">
-    {{ ui.heading(P.head.en, P.head.title, P.head.sub) }}
+    {{ ui.heading(P.partners_head.en, P.partners_head.title, P.partners_head.sub or P.head.sub) }}
   </div>
 </section>
 
 <section class="section section-tight" id="partners">
   <div class="container">
-    {{ ui.heading(P.partners_head.en, P.partners_head.title, P.partners_head.sub) }}
     {% if partners.partners.length %}
     <ul class="partner-grid">
       {%- for p in partners.partners %}
