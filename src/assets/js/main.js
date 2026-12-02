@@ -98,22 +98,43 @@ if (ticker) {
   } else {
     items.forEach((el, i) => el.classList.toggle("is-active", i === 0));
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (items.length > 1 && !still) {
-      let current = 0;
-      const delay = Math.max(2, Number(ticker.dataset.speed) || 4) * 1000;
-      // Checked at each flip, so a missed mouseleave can never leave it stuck.
-      const paused = () => ticker.matches(":hover") || ticker.contains(document.activeElement);
-      setInterval(() => {
-        if (paused() || document.hidden) return;
+    const delay = Math.max(2, Number(ticker.dataset.speed) || 4) * 1000;
+    const SPEED = 45; // px per second while a long line slides
+    // A line wider than the bar slides along once so it can be read in full; returns how long that takes.
+    const slide = (item) => {
+      const box = item.querySelector(".topbar-title");
+      const text = box && box.querySelector(".topbar-scroll");
+      if (!text) return 0;
+      box.classList.remove("is-scrolling");
+      const over = text.scrollWidth - box.clientWidth;
+      if (still || over <= 4) return 0;
+      const ms = (over / SPEED) * 1000 / 0.7 + 600; // the slide uses 70% of the animation; the rest is pauses
+      box.style.setProperty("--dist", `${-over - 8}px`);
+      box.style.setProperty("--slide", `${ms}ms`);
+      void box.offsetWidth; // restart the animation
+      box.classList.add("is-scrolling");
+      return ms;
+    };
+    // Checked at each flip, so a missed mouseleave can never leave it stuck.
+    const paused = () => ticker.matches(":hover") || ticker.contains(document.activeElement);
+    let current = 0;
+    const show = () => {
+      const wait = Math.max(delay, slide(items[current]) + 1200);
+      if (items.length < 2 || still) return;
+      setTimeout(function next() {
+        if (paused() || document.hidden) return setTimeout(next, 1000);
         const prev = items[current];
         current = (current + 1) % items.length;
-        const next = items[current];
+        const now = items[current];
         prev.classList.remove("is-active");
         prev.classList.add("is-leaving");
-        next.classList.remove("is-leaving");
-        next.classList.add("is-active");
+        now.classList.remove("is-leaving");
+        now.classList.add("is-active");
         setTimeout(() => prev.classList.remove("is-leaving"), 650);
-      }, delay);
-    }
+        show();
+      }, wait);
+    };
+    // wait for the real fonts so the width is measured right
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(show);
   }
 }

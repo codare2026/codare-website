@@ -376,8 +376,8 @@ b, strong { font-weight: 700; }
 .site-footer { position: relative; background: var(--deep); color: var(--on-deep); padding: 100px 0 40px; margin-top: 40px; }
 .footer-wave { position: absolute; top: 0; left: 0; width: 100%; height: 60px; }
 .footer-top { display: grid; grid-template-columns: 240px 1fr; gap: 48px; }
-.footer-logo { display: inline-block; background: var(--pale); border-radius: 26px; padding: 10px 16px; }
-.footer-logo img { width: 170px; }
+.footer-logo { display: inline-block; }
+.footer-logo img { width: 190px; }
 .footer-title { font-family: var(--round); font-size: 20px; margin-top: 16px; letter-spacing: .08em; }
 .footer-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .footer-line { margin-top: 16px; padding: 10px 22px; font-size: 15px; }
@@ -514,7 +514,12 @@ a.topbar-inner:hover .topbar-cta .arrow { transform: translateX(4px); }
   .topbar-title { font-size: 13px; }
   .topbar-cta { font-size: 13px; }
 }
-@media (prefers-reduced-motion: reduce) { .ticker-item { transition: none; } }
+/* text too long for the bar (phones): it slides along once, then the next item comes in */
+.topbar-scroll { display: inline-block; }
+.topbar-title.is-scrolling { text-overflow: clip; }
+.topbar-title.is-scrolling .topbar-scroll { animation: topbar-slide var(--slide, 8s) linear 1 both; }
+@keyframes topbar-slide { 0%, 18% { transform: translateX(0); } 88%, 100% { transform: translateX(var(--dist, 0)); } }
+@media (prefers-reduced-motion: reduce) { .ticker-item { transition: none; } .topbar-title.is-scrolling .topbar-scroll { animation: none; } }
 
 /* ---------- Follow strip (IG / Podcast) ---------- */
 .follow-strip { padding: 8px 0 72px; }

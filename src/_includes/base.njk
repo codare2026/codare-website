@@ -25,7 +25,10 @@
   <link rel="icon" type="image/png" href="/assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@300;400;500;700&family=Quicksand:wght@500;700&display=swap">
+  {#- fonts load without holding up the page; text shows in the system font for a moment -#}
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@300;400;500;700&family=Quicksand:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@300;400;500;700&family=Quicksand:wght@500;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@300;400;500;700&family=Quicksand:wght@500;700&display=swap"></noscript>
   <link rel="stylesheet" href="/assets/css/style.css?v={{ build.v }}">
   <script>document.documentElement.classList.add("js")</script>
 </head>
@@ -40,7 +43,7 @@
       <li class="ticker-item{% if loop.first %} is-active{% endif %}" data-start="{{ item.start }}" data-end="{{ item.end }}">
         <a class="topbar-inner"{% if item.link %} href="{{ item.link }}"{% if item.link.startsWith("http") %} target="_blank" rel="noopener"{% endif %}{% endif %}>
           {% if item.label %}<span class="topbar-label">{{ item.label }}</span>{% endif %}
-          <span class="topbar-title">{{ item.text }}</span>
+          <span class="topbar-title"><span class="topbar-scroll">{{ item.text }}</span></span>
           {% if item.link %}<span class="topbar-cta">{{ item.link_text or "看看" }} <span class="arrow" aria-hidden="true">›</span></span>{% endif %}
         </a>
       </li>
@@ -52,7 +55,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/" aria-label="{{ site.name }} 首頁">
-        <img src="/assets/img/logo.png" alt="{{ site.name }} Co-Dare" width="900" height="421">
+        <img src="/assets/img/logo.png" alt="{{ site.name }} Co-Dare" width="900" height="421" fetchpriority="high">
       </a>
       <span class="online-now" data-online hidden><i aria-hidden="true"></i><b>1</b><span class="online-label">{{ pages.layout.nav.online }}</span></span>
       <a class="nav-login" data-nav-login href="/login/"{% if page.url == "/login/" %} aria-current="page"{% endif %}>{{ pages.layout.nav.login }}</a>
@@ -87,7 +90,7 @@
     <div class="container">
       <div class="footer-top">
         <div class="footer-brand">
-          <span class="footer-logo"><img src="/assets/img/logo.png" alt="{{ site.name }} Co-Dare" width="900" height="421" loading="lazy"></span>
+          <span class="footer-logo"><img src="/assets/img/logo-light.png" alt="{{ site.name }} Co-Dare" width="900" height="421" loading="lazy"></span>
           <p class="footer-title">{{ pages.layout.footer.title }}</p>
         </div>
         <div class="footer-cols">

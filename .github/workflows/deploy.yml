@@ -42,6 +42,15 @@ jobs:
       - run: npx eleventy
         env:
           PATH_PREFIX: ${{ steps.pages.outputs.base_path }}/
+      # Smaller images (WebP, resized) and minified CSS; never blocks the deploy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Optimize images and CSS
+        continue-on-error: true
+        run: |
+          pip install --quiet pillow
+          python scripts/optimize.py _site
       - name: Sync ports to Supabase
         # A sync problem must never stop the site from going live
         continue-on-error: true
