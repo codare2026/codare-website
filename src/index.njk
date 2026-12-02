@@ -11,7 +11,7 @@ eleventyComputed:
 
 <section class="sea-hero">
   <div class="container">
-    <div class="sea-hero-text reveal">
+    <div class="sea-hero-text">
       <h1 class="sea-hero-title">{{ H.hero.title | replace("，", "，<br>") | safe }}</h1>
       <p class="sea-hero-sub">{{ H.hero.sub }}</p>
       <div class="btn-row">
@@ -20,7 +20,7 @@ eleventyComputed:
       </div>
     </div>
   </div>
-  <div class="container container-wide reveal">
+  <div class="container container-wide">
     <p class="seamap-hint">{{ H.hero.hint }}</p>
     {% include "seamap.njk" %}
   </div>
