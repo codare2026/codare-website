@@ -392,8 +392,8 @@ b, strong { font-weight: 700; }
 
 /* Top of the home page: the same rise-in as .reveal, but pure CSS so it starts at first paint
    (waiting for the script would make the page look slow to Google) */
-.rise-in { animation: rise-in .8s var(--ease) both; }
-.rise-late { animation-delay: .15s; }
+.rise-in { animation: rise-in .6s var(--ease) both; }
+.rise-late { animation-delay: .1s; }
 @keyframes rise-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .rise-in { animation: none; } }
 

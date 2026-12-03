@@ -38,6 +38,7 @@ GRAPHIC_MAX = {
     "assets/img/member4.png": 600,
 }
 QUALITY = 78
+SMALLER = (480, 720, 1080)  # extra widths made for photos, so a phone never downloads the 1600 px copy
 done = {}  # source path -> (new url path, w, h) or None
 saved = [0, 0]
 
@@ -68,11 +69,18 @@ def optimize(rel):
         before, after = os.path.getsize(src), os.path.getsize(out)
         if after >= before:
             os.remove(out)
-            done[rel] = ("", *Image.open(src).size)  # keep the original, still add its size
+            done[rel] = ("", *Image.open(src).size, [])  # keep the original, still add its size
             return done[rel]
         saved[0] += before
         saved[1] += after
-        done[rel] = (out_rel, w, h)
+        extra = []
+        if rel not in GRAPHIC_MAX:
+            for sw in SMALLER:
+                if sw < w * 0.85:
+                    s_rel = f"{base}.{sw}.webp"
+                    im.resize((sw, round(h * sw / w)), Image.LANCZOS).save(os.path.join(SITE, s_rel), "WEBP", quality=QUALITY, method=6)
+                    extra.append((s_rel, sw))
+        done[rel] = (out_rel, w, h, extra)
     except Exception as e:  # a broken image must not stop the deploy
         print(f"::warning::Could not optimize {rel}: {e}")
     return done[rel]
@@ -95,9 +103,15 @@ def rewrite_img(m):
     res = optimize(unquote(local.group(1)))
     if not res:
         return tag
-    out_rel, w, h = res
+    out_rel, w, h, extra = res
     if out_rel:
         tag = tag.replace(s.group(0), f' src="/{quote(out_rel)}"', 1)
+    if extra and not re.search(r"\ssrcset=", tag, re.I):
+        srcset = ", ".join(f"/{quote(r)} {sw}w" for r, sw in extra) + f", /{quote(out_rel)} {w}w"
+        lazy = re.search(r'\sloading="lazy"', tag, re.I)
+        # lazy images: the browser knows the real box ("auto"); others: full width up to the article column
+        sizes = "auto, (max-width: 820px) 100vw, 820px" if lazy else "(max-width: 820px) 100vw, 820px"
+        tag = tag[:4] + f' srcset="{srcset}" sizes="{sizes}"' + tag[4:]
     if not re.search(r"\swidth=", tag, re.I):
         tag = tag[:4] + f' width="{w}" height="{h}"' + tag[4:]
     else:
@@ -117,6 +131,19 @@ def minify_css(css):
     return css.strip()
 
 
+# minify the CSS first, so it can be put inside the pages
+STYLE_LINK = re.compile(r'<link rel="stylesheet" href="/assets/css/style\.css(?:\?[^"]*)?">')
+inline_css = ""
+css_path = os.path.join(SITE, "assets", "css", "style.css")
+try:
+    with open(css_path, encoding="utf-8") as f:
+        inline_css = minify_css(f.read())
+    with open(css_path, "w", encoding="utf-8") as f:
+        f.write(inline_css)
+    inline_css = inline_css.replace("</", "<\\/")
+except Exception as e:
+    print(f"::warning::Could not minify style.css: {e}")
+
 pages = 0
 for root, _, files in os.walk(SITE):
     for name in files:
@@ -126,11 +153,13 @@ for root, _, files in os.walk(SITE):
                 with open(path, encoding="utf-8") as f:
                     text = f.read()
                 new = IMG.sub(rewrite_img, text)
+                if inline_css and not os.path.relpath(path, SITE).startswith("admin"):
+                    new = STYLE_LINK.sub(lambda m: f"<style>{inline_css}</style>", new, count=1)
                 if new != text:
                     with open(path, "w", encoding="utf-8") as f:
                         f.write(new)
                     pages += 1
-            elif name.endswith(".css"):
+            elif name.endswith(".css") and path != css_path:
                 with open(path, encoding="utf-8") as f:
                     text = f.read()
                 with open(path, "w", encoding="utf-8") as f:
