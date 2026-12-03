@@ -37,6 +37,27 @@ export default function (eleventyConfig) {
       : content
   );
 
+  // An Instagram post / Reel link on a line of its own in an article becomes the post itself.
+  // Instagram's script is only fetched when a post comes near the screen, so pages stay fast.
+  const IG_LINE = /<p>\s*(?:<a [^>]*href="([^"]+)"[^>]*>[^<]*<\/a>|(https?:\/\/(?:www\.)?instagram\.com\/[^\s<]+))\s*<\/p>/g;
+  const igCanonical = (url = "") => {
+    const m = String(url).match(/instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/);
+    return m ? `https://www.instagram.com/${m[1] === "reels" ? "reel" : m[1]}/${m[2]}/` : "";
+  };
+  eleventyConfig.addTransform("instagramEmbeds", (content, outputPath) => {
+    if (!outputPath || !outputPath.endsWith(".html") || outputPath.includes("/admin/")) return content;
+    let found = false;
+    const out = content.replace(IG_LINE, (line, href, bare) => {
+      const ig = igCanonical((href || bare || "").replace(/&amp;/g, "&"));
+      if (!ig) return line;
+      found = true;
+      return `<figure class="ig-embed"><blockquote class="instagram-media" data-instgrm-permalink="${ig}?utm_source=ig_embed" data-instgrm-version="14"><a href="${ig}" target="_blank" rel="noopener">在 Instagram 上看這則貼文 →</a></blockquote></figure>`;
+    });
+    if (!found || out.includes("instagram.com/embed.js")) return out;
+    const loader = `<script>(()=>{const s=document.querySelectorAll(".ig-embed");if(!s.length)return;const go=()=>{if(window.__ig)return;window.__ig=1;const e=document.createElement("script");e.async=true;e.src="https://www.instagram.com/embed.js";document.body.appendChild(e)};if(!("IntersectionObserver" in window))return go();const o=new IntersectionObserver((x)=>{if(x.some((i)=>i.isIntersecting)){o.disconnect();go()}},{rootMargin:"600px"});s.forEach((n)=>o.observe(n))})();</script>`;
+    return out.replace("</body>", loader + "</body>");
+  });
+
   // Filters
   // Dates are shown in Taiwan time, whatever timezone the build runs in
   const taipeiFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" });

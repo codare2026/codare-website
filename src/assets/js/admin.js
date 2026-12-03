@@ -179,12 +179,24 @@
         add(wrap, label, h("input", { type: "datetime-local", value: localInput(v || null) }), hint); break;
       case "markdown": {
         const ta = h("textarea", {}, v);
+        // Puts an Instagram post link on a line of its own; the site shows the post there
+        const igButton = {
+          name: "instagram", className: "fa fa-instagram", title: "插入 IG 貼文",
+          action: (ed) => {
+            const url = (prompt("貼上 IG 貼文或 Reels 的網址\n（在 IG 貼文右上角「⋯」→「複製連結」）") || "").trim();
+            if (!url) return;
+            if (!/instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/[\w-]+/.test(url)) return alert("這不是 IG 貼文或 Reels 的網址，請再確認一次");
+            const cm = ed.codemirror;
+            cm.replaceSelection(`\n\n${url.split("?")[0]}\n\n`);
+            cm.focus();
+          },
+        };
         wrap.classList.add("is-wide");
         add(wrap, label, hint, ta);
         requestAnimationFrame(() => {
           wrap._mde = new EasyMDE({
             element: ta, spellChecker: false, status: false, autoDownloadFontAwesome: true, minHeight: "320px",
-            toolbar: ["heading-2", "heading-3", "bold", "|", "unordered-list", "ordered-list", "quote", "|", "link", "upload-image", "table", "|", "preview", "side-by-side", "guide"],
+            toolbar: ["heading-2", "heading-3", "bold", "|", "unordered-list", "ordered-list", "quote", "|", "link", "upload-image", igButton, "table", "|", "preview", "side-by-side", "guide"],
             uploadImage: true, imageAccept: "image/png, image/jpeg, image/webp, image/gif",
             imageUploadFunction: (file, ok, fail) => upload(file, ctx.folder || "articles", "inline").then((r) => ok(r.url)).catch((e) => fail(errText(e))),
             imageMaxSize: 30 * 1024 * 1024,
@@ -270,7 +282,7 @@
     { name: "cover", label: "封面照片", type: "image", img: "cover", hint: imgHint("cover", "重點放中間，列表的小卡會裁切兩側。") },
     { name: "cover_alt", label: "照片說明（替代文字）", hint: "一句話描述照片內容" },
     { name: "youtube", label: "YouTube 影片網址", wide: true, hint: "會顯示在文章最上方" },
-    { name: "body", label: "內文", type: "markdown", hint: "可以從 Google 文件複製貼上；工具列可插入圖片和表格" },
+    { name: "body", label: "內文", type: "markdown", hint: "可以從 Google 文件複製貼上；工具列可插入圖片、表格和 IG 貼文（IG 按鈕，或把貼文網址單獨放一行）" },
     { name: "questions", label: "靠港小測驗", type: "list", item: "題", fields: QUESTION, newItem: { type: "single", answer: 1 }, hint: "讀者答完全部題目（不用全對）就能集章，建議 3 題" },
     { name: "references", label: "參考資料", type: "list", item: "筆", fields: [{ name: "title", label: "名稱", wide: true }, { name: "url", label: "網址", wide: true }] },
     { name: "featured", label: "設為首頁精選", type: "checkbox" },

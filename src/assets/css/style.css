@@ -330,7 +330,8 @@ b, strong { font-weight: 700; }
 .event-media { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; margin-top: 32px; align-items: start; }
 .event-media-item { margin: 0; min-width: 0; }
 .event-media-item.is-ig { display: grid; justify-items: center; }
-.event-media-item .instagram-media { margin: 0 auto !important; min-width: 0 !important; width: 100% !important; max-width: 420px !important; }
+.prose .ig-embed { margin: 1.8em auto; display: grid; justify-items: center; }
+.prose .ig-embed .instagram-media, .event-media-item .instagram-media { margin: 0 auto !important; min-width: 0 !important; width: 100% !important; max-width: 420px !important; }
 .event-video { display: block; width: 100%; max-height: 640px; border-radius: var(--radius-sm); background: #000; }
 .event-media figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; text-align: center; }
 .profile { display: grid; grid-template-columns: 300px 1fr; gap: 48px; align-items: center; }
