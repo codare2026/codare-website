@@ -587,7 +587,8 @@ a.topbar-inner:hover .topbar-cta .arrow { transform: translateX(4px); }
 
 .tool-result { min-height: 260px; position: sticky; top: 110px; }
 .tool-result > p { font-weight: 300; color: var(--body); }
-.buddy.tool-buddy { top: -118px; }
+/* stands on the card's top edge, never over the title */
+.buddy.tool-buddy { top: auto; bottom: calc(100% - 14px); }
 .tool-buddy .buddy-img { height: 120px; }
 .tool-buddy .bubble { font-size: 14px; padding: 6px 14px; }
 .result-num { font-family: var(--round); font-size: clamp(44px, 5vw, 56px); line-height: 1.2; color: var(--lake); letter-spacing: .04em; }
@@ -606,12 +607,15 @@ a.topbar-inner:hover .topbar-cta .arrow { transform: translateX(4px); }
 .bmi-legend { list-style: none; display: grid; grid-template-columns: 3.5fr 5.5fr 3fr 8fr; gap: 4px; font-size: 12px; line-height: 1.5; color: var(--body); text-align: center; }
 .bmi-legend small { display: block; font-family: var(--en); color: var(--muted); }
 .tool-result .contact-list { margin-bottom: 0; }
-.tool-result .contact-list dt { width: 6em; }
+/* label on the left, value on the right, one line each */
+.tool-result .contact-list div { align-items: baseline; justify-content: space-between; }
+.tool-result .contact-list dt { width: auto; white-space: nowrap; }
+.tool-result .contact-list dd { text-align: right; word-break: normal; white-space: nowrap; }
 [data-out="bf-scale"] i { flex: 1; }
 [data-out="bf-legend"] { grid-template-columns: repeat(4, 1fr); }
 .tool-disclaimer { margin-top: 24px; font-size: 13px; font-weight: 300; color: var(--body); text-align: center; }
 @media (max-width: 960px) {
-  .tool .contact-card { margin-top: 150px; position: relative; top: 0; }
+  .tool .contact-card { margin-top: 170px; position: relative; top: 0; }
 }
 @media (max-width: 640px) {
   .tool-edu { padding: 24px 22px; margin-bottom: 32px; }

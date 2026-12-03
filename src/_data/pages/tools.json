@@ -76,7 +76,7 @@
     "title": "TDEE 每日總消耗熱量",
     "note": "TDEE = BMR × 活動係數。活動量是粗略分級，數字僅供參考。",
     "unit": "大卡／天",
-    "bmr_label": "其中基礎代謝約",
+    "bmr_label": "基礎代謝 BMR",
     "activities": [
       {
         "label": "久坐",
