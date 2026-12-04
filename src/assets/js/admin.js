@@ -110,6 +110,7 @@
   };
   const VIDEO_MAX_MB = 50;
   const PDF_MAX_MB = 30;
+  const PDF_SHRINK_MB = 10; // bigger PDFs get their pictures compressed before upload
   const storagePath = (folder, ext) => { const d = new Date(); return `${folder}/${d.getFullYear()}-${pad(d.getMonth() + 1)}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.${ext}`; };
   const putFile = async (blob, folder, ext, bucket = "cms") => {
     const path = storagePath(folder, ext);
@@ -126,11 +127,20 @@
     const url = await putFile(blob, folder, ext);
     return { url, note: blob.w ? `已縮成 ${blob.w} × ${blob.h}・${kbText(blob.size)}` : kbText(blob.size) };
   };
-  const uploadPdf = async (file, folder) => {
+  const uploadPdf = async (file, folder, onProgress = () => {}) => {
     if (file.type !== "application/pdf") throw new Error("請上傳 PDF。PPT、Word 可以先「另存為 PDF」，讀者用手機也打得開");
-    if (file.size > PDF_MAX_MB * 1024 * 1024) throw new Error(`檔案太大了（${kbText(file.size)}），要小於 ${PDF_MAX_MB} MB。可以先用「壓縮 PDF」或匯出時選較小的檔案`);
-    const url = await putFile(file, folder, "pdf", "handouts");
-    return { url, note: kbText(file.size) + (file.size > 10 * 1024 * 1024 ? "・有點大，手機下載會比較久" : "") };
+    // over 10 MB: make the pictures inside smaller first (text stays as it is)
+    let blob = file, shrunk = "";
+    if (file.size > PDF_SHRINK_MB * 1024 * 1024 && window.shrinkPdf) {
+      try {
+        const small = await window.shrinkPdf(file, { target: PDF_MAX_MB * 0.9 * 1024 * 1024, onProgress });
+        if (small) { blob = small; shrunk = `已自動壓縮：${kbText(file.size)} → `; }
+      } catch (e) { console.warn(e); }
+    }
+    if (blob.size > PDF_MAX_MB * 1024 * 1024) throw new Error(`檔案太大了（${shrunk ? "壓縮後還有 " : ""}${kbText(blob.size)}），要小於 ${PDF_MAX_MB} MB。可以把 PDF 拆成兩份，或匯出時選較小的檔案`);
+    onProgress(`上傳中（${kbText(blob.size)}），請稍等…`);
+    const url = await putFile(blob, folder, "pdf", "handouts");
+    return { url, note: shrunk + kbText(blob.size) + (blob.size > PDF_SHRINK_MB * 1024 * 1024 ? "・有點大，手機下載會比較久" : "") };
   };
   const uploadVideo = async (file, folder) => {
     if (!/^video\/(mp4|quicktime|webm)$/.test(file.type)) throw new Error("請上傳 MP4 或 MOV 影片");
@@ -231,7 +241,7 @@
           status.textContent = "上傳中，請稍等…";
           pick.disabled = true;
           try {
-            const r = await uploadPdf(f0, ctx.folder || "files");
+            const r = await uploadPdf(f0, ctx.folder || "files", (t) => { status.textContent = t; });
             hidden.value = r.url; current.hidden = false; clear.hidden = false; pick.textContent = "換一個檔案"; status.textContent = `${f0.name}・${r.note}`;
           } catch (e) { status.textContent = errText(e); }
           pick.disabled = false;
@@ -352,7 +362,7 @@
     { name: "title", label: "講義名稱", required: true, wide: true, hint: "例如「外食族的聰明點餐術｜講座講義」" },
     { name: "kind", label: "類型", type: "select", options: ["講座講義", "圖卡", "紀錄表", "其他"], default: "講座講義" },
     { name: "date", label: "上架日期", type: "date", hint: "新的排前面；填未來的日期會到那天才出現" },
-    { name: "file", label: "PDF 檔案", type: "file", wide: true, hint: `只有登入的航海護照會員下載得到。${PDF_MAX_MB} MB 以下，建議 10 MB 內，手機下載比較快。PPT、Word 請先「另存為 PDF」` },
+    { name: "file", label: "PDF 檔案", type: "file", wide: true, hint: `只有登入的航海護照會員下載得到。超過 10 MB 會自動壓縮圖片（文字不變），壓縮後要在 ${PDF_MAX_MB} MB 以下。PPT、Word 請先「另存為 PDF」` },
     { name: "link", label: "或貼連結", wide: true, hint: "檔案放在 Google 雲端硬碟也可以（共用設定改成「知道連結的任何人」）。網站上一樣要登入才看得到按鈕，但連結本身是公開的，被轉傳就擋不住；想確實限會員，請用上傳 PDF。有上傳 PDF 的話這格空著" },
     { name: "cover", label: "封面圖", type: "image", img: "inline", hint: imgHint("inline", "可以用講義第一頁的截圖，網站會顯示上半部。不放的話會顯示小海獅") },
     { name: "description", label: "一句話介紹", type: "textarea", rows: 2, wide: true, hint: "例如「整理了便利商店、自助餐、早餐店的搭配方式」" },
