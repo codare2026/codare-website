@@ -4,6 +4,11 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('handouts', 'handouts', false, 31457280, array['application/pdf'])
 on conflict (id) do update set public = false, file_size_limit = 31457280, allowed_mime_types = array['application/pdf'];
 
+-- 後台可以存「講義下載」的項目（原本只允許文章、活動、團隊）
+alter table public.cms_entries drop constraint if exists cms_entries_collection_check;
+alter table public.cms_entries add constraint cms_entries_collection_check
+  check (collection in ('articles', 'events', 'team', 'resources'));
+
 -- 會員（有登入的人）可以下載
 drop policy if exists "handouts: members read" on storage.objects;
 create policy "handouts: members read" on storage.objects for select to authenticated

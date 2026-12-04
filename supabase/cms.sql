@@ -31,7 +31,7 @@ grant select on public.staff to authenticated;
 -- ═══════════ 二、內容 ═══════════
 -- 文章（articles）、靠港紀錄（events）、營養師（team）：一篇一列，data＝欄位，body＝內文
 create table if not exists public.cms_entries (
-  collection text not null check (collection in ('articles', 'events', 'team')),
+  collection text not null check (collection in ('articles', 'events', 'team', 'resources')),
   slug       text not null check (slug ~ '^[a-z0-9-]+$'),
   data       jsonb not null default '{}'::jsonb,
   body       text not null default '',
@@ -187,6 +187,9 @@ union all select id from storage.buckets where id = 'cms'
 union all select role from public.staff where role = 'owner';
 
 -- ═══════════ 講義下載（會員限定 PDF，內容同 supabase/handouts.sql）═══════════
+alter table public.cms_entries drop constraint if exists cms_entries_collection_check;
+alter table public.cms_entries add constraint cms_entries_collection_check
+  check (collection in ('articles', 'events', 'team', 'resources'));
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('handouts', 'handouts', false, 31457280, array['application/pdf'])
 on conflict (id) do update set public = false, file_size_limit = 31457280, allowed_mime_types = array['application/pdf'];
