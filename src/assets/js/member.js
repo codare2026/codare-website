@@ -234,6 +234,12 @@
     const load = async () => {
       const { data: s } = await sb.auth.getSession();
       if (!s.session) { location.replace("/login/"); return; }
+      // signed in from a page that sent them here (e.g. 講義下載): go back there
+      try {
+        const back = JSON.parse(localStorage.getItem("cd_after_login") || "null");
+        localStorage.removeItem("cd_after_login");
+        if (back && Date.now() - back.t < 3600e3 && /^\/[^/]/.test(back.to)) { location.replace(back.to); return; }
+      } catch (e) {}
       userId = s.session.user.id;
       const { data, error } = await sb.from("members").select("member_no, nickname, goals, pledge, birth_month, avatar_path").eq("id", userId).maybeSingle();
       if (error || !data) { loading.textContent = M.messages.no_profile; return; }

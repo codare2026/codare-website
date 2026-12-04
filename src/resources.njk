@@ -23,22 +23,25 @@ eleventyComputed:
     </div>
     <div class="card-grid" data-filter-list>
       {%- for r in collections.resources %}
-      {%- set href = r.data.file or r.data.link %}
-      <article class="card resource-card reveal" data-kind="{{ r.data.kind or '其他' }}">
+      <article class="card resource-card reveal" id="{{ r.page.fileSlug }}" data-kind="{{ r.data.kind or '其他' }}">
         <div class="card-cover{% if not r.data.cover %} is-empty{% endif %}">{% if r.data.cover %}<img src="{{ r.data.cover }}" alt="{{ r.data.title }}" loading="lazy">{% else %}<img class="cover-mark" src="/assets/img/seal.png" alt="" loading="lazy">{% endif %}</div>
         <div class="card-body">
           <p class="card-meta"><span class="tag">{{ r.data.kind or "其他" }}</span>{% if r.data.date %}<time datetime="{{ r.date | dateIso }}">{{ r.date | dateDot }}</time>{% endif %}</p>
           <h2 class="card-title">{{ r.data.title }}</h2>
           {% if r.data.description %}<p class="resource-desc">{{ r.data.description }}</p>{% endif %}
           <div class="resource-actions">
-            {%- if href %}<a class="btn btn-primary" href="{{ href }}" target="_blank" rel="noopener">{{ P.download if r.data.file else P.open }} <span class="arrow" aria-hidden="true">{{ "↓" if r.data.file else "↗" }}</span></a>{% endif %}
+            {%- if r.data.file or r.data.link %}
+            <button class="btn btn-primary" type="button" data-handout{% if r.data.file %} data-path="{{ r.data.file }}"{% else %} data-link="{{ r.data.link }}"{% endif %} data-label="{{ P.download if r.data.file else P.open }}">
+              <span data-handout-text>🔒 {{ P.locked }}</span>
+            </button>
+            {%- endif %}
             {%- if r.data.related %}<a class="resource-related" href="{{ r.data.related }}">{{ P.related }} ›</a>{% endif %}
           </div>
         </div>
       </article>
       {%- endfor %}
     </div>
-    <p class="resource-note reveal">{{ P.note }}</p>
+    <p class="resource-note reveal">{{ P.members_note }}<br>{{ P.note }}</p>
     {% else %}
     <div class="empty reveal">
       {{ ui.buddy("/assets/img/member3.png", P.empty, "left") }}
@@ -46,3 +49,6 @@ eleventyComputed:
     {% endif %}
   </div>
 </section>
+{% include "supabase.njk" %}
+<script type="application/json" data-handout-text-json>{{ { locked: P.locked, opening: P.opening, failed: P.failed } | scriptJson | safe }}</script>
+<script src="/assets/js/handouts.js?v={{ build.v }}" defer></script>

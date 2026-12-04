@@ -111,10 +111,11 @@
   const VIDEO_MAX_MB = 50;
   const PDF_MAX_MB = 30;
   const storagePath = (folder, ext) => { const d = new Date(); return `${folder}/${d.getFullYear()}-${pad(d.getMonth() + 1)}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.${ext}`; };
-  const putFile = async (blob, folder, ext) => {
+  const putFile = async (blob, folder, ext, bucket = "cms") => {
     const path = storagePath(folder, ext);
-    const { error } = await sb.storage.from("cms").upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
+    const { error } = await sb.storage.from(bucket).upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
     if (error) throw error;
+    if (bucket !== "cms") return path; // private files: the site asks for a short-lived link when a member downloads
     return `${cfg.url}/storage/v1/object/public/cms/${path}`;
   };
   const kbText = (n) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`);
@@ -128,7 +129,7 @@
   const uploadPdf = async (file, folder) => {
     if (file.type !== "application/pdf") throw new Error("請上傳 PDF。PPT、Word 可以先「另存為 PDF」，讀者用手機也打得開");
     if (file.size > PDF_MAX_MB * 1024 * 1024) throw new Error(`檔案太大了（${kbText(file.size)}），要小於 ${PDF_MAX_MB} MB。可以先用「壓縮 PDF」或匯出時選較小的檔案`);
-    const url = await putFile(file, folder, "pdf");
+    const url = await putFile(file, folder, "pdf", "handouts");
     return { url, note: kbText(file.size) + (file.size > 10 * 1024 * 1024 ? "・有點大，手機下載會比較久" : "") };
   };
   const uploadVideo = async (file, folder) => {
@@ -214,7 +215,12 @@
       }
       case "file": {
         const hidden = h("input", { type: "hidden", value: v });
-        const current = h("a", { class: "ad-link", href: v || "#", target: "_blank", rel: "noopener", hidden: !v }, "📄 打開目前的檔案 ↗");
+        const current = h("button", { type: "button", class: "ad-link", hidden: !v, onclick: async () => {
+          const w = window.open("", "_blank");
+          const { data, error } = await sb.storage.from("handouts").createSignedUrl(hidden.value, 300);
+          if (error) { if (w) w.close(); return toast(errText(error), "error"); }
+          if (w) w.location = data.signedUrl; else location.href = data.signedUrl;
+        } }, "📄 打開目前的檔案 ↗");
         const file = h("input", { type: "file", accept: "application/pdf", class: "ad-hidden" });
         const status = h("span", { class: "ad-small ad-muted" });
         const pick = h("button", { type: "button", class: "ad-btn", onclick: () => file.click() }, v ? "換一個檔案" : "上傳 PDF");
@@ -226,7 +232,7 @@
           pick.disabled = true;
           try {
             const r = await uploadPdf(f0, ctx.folder || "files");
-            hidden.value = r.url; current.href = r.url; current.hidden = false; clear.hidden = false; pick.textContent = "換一個檔案"; status.textContent = `${f0.name}・${r.note}`;
+            hidden.value = r.url; current.hidden = false; clear.hidden = false; pick.textContent = "換一個檔案"; status.textContent = `${f0.name}・${r.note}`;
           } catch (e) { status.textContent = errText(e); }
           pick.disabled = false;
         });
@@ -346,8 +352,8 @@
     { name: "title", label: "講義名稱", required: true, wide: true, hint: "例如「外食族的聰明點餐術｜講座講義」" },
     { name: "kind", label: "類型", type: "select", options: ["講座講義", "圖卡", "紀錄表", "其他"], default: "講座講義" },
     { name: "date", label: "上架日期", type: "date", hint: "新的排前面；填未來的日期會到那天才出現" },
-    { name: "file", label: "PDF 檔案", type: "file", wide: true, hint: `${PDF_MAX_MB} MB 以下，建議 10 MB 內，手機下載比較快。PPT、Word 請先「另存為 PDF」` },
-    { name: "link", label: "或貼連結", wide: true, hint: "檔案放在 Google 雲端硬碟也可以，記得把共用設定改成「知道連結的任何人」。有上傳 PDF 的話這格可以空著" },
+    { name: "file", label: "PDF 檔案", type: "file", wide: true, hint: `只有登入的航海護照會員下載得到。${PDF_MAX_MB} MB 以下，建議 10 MB 內，手機下載比較快。PPT、Word 請先「另存為 PDF」` },
+    { name: "link", label: "或貼連結", wide: true, hint: "檔案放在 Google 雲端硬碟也可以（共用設定改成「知道連結的任何人」）。網站上一樣要登入才看得到按鈕，但連結本身是公開的，被轉傳就擋不住；想確實限會員，請用上傳 PDF。有上傳 PDF 的話這格空著" },
     { name: "cover", label: "封面圖", type: "image", img: "inline", hint: imgHint("inline", "可以用講義第一頁的截圖，網站會顯示上半部。不放的話會顯示小海獅") },
     { name: "description", label: "一句話介紹", type: "textarea", rows: 2, wide: true, hint: "例如「整理了便利商店、自助餐、早餐店的搭配方式」" },
     { name: "related", label: "相關內容連結", wide: true, hint: "可以不填。例如這場講座的靠港紀錄 /events/網址代稱/，或相關文章 /articles/網址代稱/" },

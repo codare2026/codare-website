@@ -75,9 +75,9 @@ create trigger cms_docs_stamp before insert or update on public.cms_docs for eac
 -- ═══════════ 三、後台上傳的圖片與短影片 ═══════════
 -- 圖片在後台就會先壓縮；影片上限 50 MB（長影片請放 IG／YouTube 再貼連結）
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('cms', 'cms', true, 52428800, array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/quicktime', 'video/webm', 'application/pdf'])
+values ('cms', 'cms', true, 52428800, array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/quicktime', 'video/webm'])
 on conflict (id) do update set public = true, file_size_limit = 52428800,
-  allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/quicktime', 'video/webm', 'application/pdf'];
+  allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/quicktime', 'video/webm'];
 
 drop policy if exists "cms files: staff read" on storage.objects;
 create policy "cms files: staff read" on storage.objects for select to authenticated
@@ -185,3 +185,25 @@ on conflict (user_id) do update set role = 'owner';
 select tablename as installed from pg_tables where schemaname = 'public' and tablename in ('staff', 'cms_entries', 'cms_docs')
 union all select id from storage.buckets where id = 'cms'
 union all select role from public.staff where role = 'owner';
+
+-- ═══════════ 講義下載（會員限定 PDF，內容同 supabase/handouts.sql）═══════════
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('handouts', 'handouts', false, 31457280, array['application/pdf'])
+on conflict (id) do update set public = false, file_size_limit = 31457280, allowed_mime_types = array['application/pdf'];
+
+-- 會員（有登入的人）可以下載
+drop policy if exists "handouts: members read" on storage.objects;
+create policy "handouts: members read" on storage.objects for select to authenticated
+  using (bucket_id = 'handouts');
+-- 只有後台的營養師可以上傳、替換、刪除
+drop policy if exists "handouts: staff upload" on storage.objects;
+create policy "handouts: staff upload" on storage.objects for insert to authenticated
+  with check (bucket_id = 'handouts' and public.is_staff());
+drop policy if exists "handouts: staff replace" on storage.objects;
+create policy "handouts: staff replace" on storage.objects for update to authenticated
+  using (bucket_id = 'handouts' and public.is_staff());
+drop policy if exists "handouts: staff delete" on storage.objects;
+create policy "handouts: staff delete" on storage.objects for delete to authenticated
+  using (bucket_id = 'handouts' and public.is_staff());
+
+-- 應該看到 handouts｜false｜31457280
