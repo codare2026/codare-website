@@ -2,6 +2,7 @@
   "nav": {
     "articles": "文章主題",
     "tools": "互動園地",
+    "resources": "講義下載",
     "about": "關於我們",
     "partners": "合作夥伴",
     "login": "登入",
@@ -14,6 +15,7 @@
     "all_articles": "全部文章",
     "explore_head": "探索",
     "tools_link": "互動園地",
+    "resources_link": "講義下載",
     "about_link": "關於我們",
     "team_link": "營養師團隊",
     "partners_link": "合作夥伴",

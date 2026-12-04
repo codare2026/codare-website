@@ -16,7 +16,7 @@ const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const mode = process.argv[2];
 
-const COLLECTIONS = { articles: "src/articles", events: "src/events", team: "src/team" };
+const COLLECTIONS = { articles: "src/articles", events: "src/events", team: "src/team", resources: "src/resources" };
 const DOCS = { announcements: "src/_data/announcements.json", promo: "src/_data/promo.json", partners: "src/_data/partners.json" };
 
 if (!url || !key) {

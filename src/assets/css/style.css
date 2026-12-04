@@ -208,6 +208,17 @@ b, strong { font-weight: 700; }
 .card-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
 .card:hover .card-cover img { transform: scale(1.05); }
 .card-cover.is-empty { display: grid; place-items: center; }
+/* 講義下載: the cover shows the top of the handout's first page */
+.resource-card { display: flex; flex-direction: column; }
+.resource-card .card-cover { aspect-ratio: 4 / 3; }
+.resource-card .card-cover img:not(.cover-mark) { object-position: top; }
+.resource-card .card-body { display: flex; flex-direction: column; flex: 1; }
+.resource-card .card-title { font-size: 19px; }
+.resource-desc { margin: 6px 0 0; font-size: 14px; font-weight: 300; line-height: 1.7; color: var(--body); }
+.resource-actions { margin-top: auto; padding-top: 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.resource-actions .btn { padding: 8px 20px; font-size: 15px; }
+.resource-related { font-family: var(--round); font-size: 14px; color: var(--lake); }
+.resource-note { margin: 36px auto 0; max-width: 640px; text-align: center; font-size: 13px; font-weight: 300; color: var(--body); }
 .card-cover.is-empty .cover-mark { width: 30%; height: auto; object-fit: contain; opacity: .55; }
 .card-body { padding: 16px 22px 22px; display: flex; flex-direction: column; gap: 8px; }
 .card-meta { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); font-family: var(--en); }

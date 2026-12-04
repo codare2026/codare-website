@@ -75,9 +75,9 @@ create trigger cms_docs_stamp before insert or update on public.cms_docs for eac
 -- ═══════════ 三、後台上傳的圖片與短影片 ═══════════
 -- 圖片在後台就會先壓縮；影片上限 50 MB（長影片請放 IG／YouTube 再貼連結）
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('cms', 'cms', true, 52428800, array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/quicktime', 'video/webm'])
+values ('cms', 'cms', true, 52428800, array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/quicktime', 'video/webm', 'application/pdf'])
 on conflict (id) do update set public = true, file_size_limit = 52428800,
-  allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/quicktime', 'video/webm'];
+  allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/quicktime', 'video/webm', 'application/pdf'];
 
 drop policy if exists "cms files: staff read" on storage.objects;
 create policy "cms files: staff read" on storage.objects for select to authenticated

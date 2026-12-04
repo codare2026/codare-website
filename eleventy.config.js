@@ -24,6 +24,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addCollection("events", (api) =>
     api.getFilteredByGlob("src/events/*.md").filter(published).sort(byNewest)
   );
+  eleventyConfig.addCollection("resources", (api) =>
+    api.getFilteredByGlob("src/resources/*.md").filter((item) => published(item) && item.date <= new Date()).sort(byNewest)
+  );
   eleventyConfig.addCollection("team", (api) =>
     api.getFilteredByGlob("src/team/*.md").sort((a, b) => (a.data.order || 99) - (b.data.order || 99))
   );

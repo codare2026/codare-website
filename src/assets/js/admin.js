@@ -109,6 +109,7 @@
     return best || file;
   };
   const VIDEO_MAX_MB = 50;
+  const PDF_MAX_MB = 30;
   const storagePath = (folder, ext) => { const d = new Date(); return `${folder}/${d.getFullYear()}-${pad(d.getMonth() + 1)}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.${ext}`; };
   const putFile = async (blob, folder, ext) => {
     const path = storagePath(folder, ext);
@@ -123,6 +124,12 @@
     const ext = { "image/png": "png", "image/webp": "webp", "image/gif": "gif" }[blob.type] || "jpg";
     const url = await putFile(blob, folder, ext);
     return { url, note: blob.w ? `已縮成 ${blob.w} × ${blob.h}・${kbText(blob.size)}` : kbText(blob.size) };
+  };
+  const uploadPdf = async (file, folder) => {
+    if (file.type !== "application/pdf") throw new Error("請上傳 PDF。PPT、Word 可以先「另存為 PDF」，讀者用手機也打得開");
+    if (file.size > PDF_MAX_MB * 1024 * 1024) throw new Error(`檔案太大了（${kbText(file.size)}），要小於 ${PDF_MAX_MB} MB。可以先用「壓縮 PDF」或匯出時選較小的檔案`);
+    const url = await putFile(file, folder, "pdf");
+    return { url, note: kbText(file.size) + (file.size > 10 * 1024 * 1024 ? "・有點大，手機下載會比較久" : "") };
   };
   const uploadVideo = async (file, folder) => {
     if (!/^video\/(mp4|quicktime|webm)$/.test(file.type)) throw new Error("請上傳 MP4 或 MOV 影片");
@@ -139,7 +146,7 @@
       case "number": { const v = $("input", el).value; return v === "" ? null : Number(v); }
       case "datetime": { const v = $("input", el).value; return v ? new Date(v).toISOString() : ""; }
       case "markdown": return el._mde ? el._mde.value() : $("textarea", el).value;
-      case "image": case "video": return $("input[type=hidden]", el).value;
+      case "image": case "video": case "file": return $("input[type=hidden]", el).value;
       case "list": return $$(":scope > .ad-list > .ad-item", el).map((item) => readFields(f.fields, item));
       case "strings": return $$(":scope > .ad-list > .ad-item input", el).map((i) => i.value.trim()).filter(Boolean);
       default: { const i = $("input, textarea, select", el); return i ? i.value : ""; }
@@ -203,6 +210,27 @@
             imageTexts: { sbInit: "也可以把圖片拖進來（會自動縮成寬 1200、約 180 KB）", sbOnDragEnter: "放開就上傳", sbOnDrop: "上傳中…", sbProgress: "上傳中 #progress#", sbOnUploaded: "上傳完成" },
           });
         });
+        break;
+      }
+      case "file": {
+        const hidden = h("input", { type: "hidden", value: v });
+        const current = h("a", { class: "ad-link", href: v || "#", target: "_blank", rel: "noopener", hidden: !v }, "📄 打開目前的檔案 ↗");
+        const file = h("input", { type: "file", accept: "application/pdf", class: "ad-hidden" });
+        const status = h("span", { class: "ad-small ad-muted" });
+        const pick = h("button", { type: "button", class: "ad-btn", onclick: () => file.click() }, v ? "換一個檔案" : "上傳 PDF");
+        const clear = h("button", { type: "button", class: "ad-link", hidden: !v, onclick: () => { hidden.value = ""; current.hidden = true; clear.hidden = true; status.textContent = ""; pick.textContent = "上傳 PDF"; } }, "移除");
+        file.addEventListener("change", async () => {
+          const f0 = file.files[0]; file.value = "";
+          if (!f0) return;
+          status.textContent = "上傳中，請稍等…";
+          pick.disabled = true;
+          try {
+            const r = await uploadPdf(f0, ctx.folder || "files");
+            hidden.value = r.url; current.href = r.url; current.hidden = false; clear.hidden = false; pick.textContent = "換一個檔案"; status.textContent = `${f0.name}・${r.note}`;
+          } catch (e) { status.textContent = errText(e); }
+          pick.disabled = false;
+        });
+        add(wrap, label, h("div", { class: "ad-image" }, h("div", {}, pick, " ", current, " ", clear, " ", status), file, hidden), hint);
         break;
       }
       case "image": case "video": {
@@ -314,6 +342,17 @@
     ] },
     { name: "draft", label: "先隱藏（不在網站顯示）", type: "checkbox" },
   ];
+  const RESOURCE = [
+    { name: "title", label: "講義名稱", required: true, wide: true, hint: "例如「外食族的聰明點餐術｜講座講義」" },
+    { name: "kind", label: "類型", type: "select", options: ["講座講義", "圖卡", "紀錄表", "其他"], default: "講座講義" },
+    { name: "date", label: "上架日期", type: "date", hint: "新的排前面；填未來的日期會到那天才出現" },
+    { name: "file", label: "PDF 檔案", type: "file", wide: true, hint: `${PDF_MAX_MB} MB 以下，建議 10 MB 內，手機下載比較快。PPT、Word 請先「另存為 PDF」` },
+    { name: "link", label: "或貼連結", wide: true, hint: "檔案放在 Google 雲端硬碟也可以，記得把共用設定改成「知道連結的任何人」。有上傳 PDF 的話這格可以空著" },
+    { name: "cover", label: "封面圖", type: "image", img: "inline", hint: imgHint("inline", "可以用講義第一頁的截圖，網站會顯示上半部。不放的話會顯示小海獅") },
+    { name: "description", label: "一句話介紹", type: "textarea", rows: 2, wide: true, hint: "例如「整理了便利商店、自助餐、早餐店的搭配方式」" },
+    { name: "related", label: "相關內容連結", wide: true, hint: "可以不填。例如這場講座的靠港紀錄 /events/網址代稱/，或相關文章 /articles/網址代稱/" },
+    { name: "draft", label: "先隱藏（不在網站顯示）", type: "checkbox" },
+  ];
   const TEAM = [
     { name: "name", label: "名字", required: true, hint: "例如 海獅營養師" },
     { name: "role", label: "職稱", default: "營養師" },
@@ -378,6 +417,9 @@
     events: { title: "靠港紀錄（活動花絮）", item: "花絮", schema: () => EVENT, folder: "events", sort: (a, b) => String(b.data.date || "").localeCompare(String(a.data.date || "")),
       row: (e) => [e.data.title || "（沒有標題）", e.data.kind || "", dateText(e.data.date), h("span", { class: `ad-chip ${e.data.draft ? "is-draft" : "is-live"}` }, e.data.draft ? "隱藏" : "已上線")],
       cols: ["活動", "類型", "日期", "狀態"] },
+    resources: { title: "講義下載", item: "講義", schema: () => RESOURCE, folder: "resources", sort: (a, b) => String(b.data.date || "").localeCompare(String(a.data.date || "")),
+      row: (e) => { const [s, c] = statusOf(e.data); return [e.data.title || "（沒有標題）", e.data.kind || "", dateText(e.data.date), h("span", { class: `ad-chip ${c}` }, s), e.data.file ? "PDF" : e.data.link ? "連結" : h("span", { class: "ad-chip is-warn" }, "還沒放檔案")]; },
+      cols: ["講義", "類型", "上架日期", "狀態", "檔案"] },
     team: { title: "營養師團隊", item: "營養師", schema: () => TEAM, folder: "team", sort: (a, b) => (a.data.order ?? 99) - (b.data.order ?? 99),
       row: (e) => [h("span", { class: "ad-who" }, e.data.avatar ? h("img", { src: e.data.avatar, alt: "" }) : null, e.data.name || e.slug), e.data.role || "", String(e.data.order ?? "")],
       cols: ["名字", "職稱", "順序"] },
@@ -421,6 +463,8 @@
       entry = data;
     } else if (col === "articles") {
       entry.data = { date: new Date().toISOString(), type: "SEO 文", questions: [] };
+    } else if (col === "resources") {
+      entry.data = { date: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" }), kind: "講座講義" };
     }
     const schema = C.schema();
     const values = { ...entry.data, body: entry.body };

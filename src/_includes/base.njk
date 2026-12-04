@@ -69,6 +69,7 @@
         {%- set navItems = [
           ["/articles/", pages.layout.nav.articles, "/topics/"],
           ["/tools/", pages.layout.nav.tools, ""],
+          ["/resources/", pages.layout.nav.resources, ""],
           ["/about/", pages.layout.nav.about, "/team/"],
           ["/partners/", pages.layout.nav.partners, "/events/"]
         ] -%}
@@ -105,6 +106,7 @@
             <p class="footer-head">{{ pages.layout.footer.explore_head }}</p>
             <ul>
               <li><a href="/tools/">{{ pages.layout.footer.tools_link }}</a></li>
+              <li><a href="/resources/">{{ pages.layout.footer.resources_link }}</a></li>
               <li><a href="/about/">{{ pages.layout.footer.about_link }}</a></li>
               <li><a href="/about/#team">{{ pages.layout.footer.team_link }}</a></li>
               <li><a href="/partners/">{{ pages.layout.footer.partners_link }}</a></li>
