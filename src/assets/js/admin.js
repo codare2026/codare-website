@@ -295,13 +295,71 @@
         const number = () => $$(":scope > .ad-item", list).forEach((it, i) => { $(".ad-item-no", it).textContent = `${f.item || ""} ${i + 1}`; });
         (Array.isArray(v) ? v : f.type === "strings" && typeof v === "string" && v.trim() ? v.split(/[、\n]/).map((x) => x.trim()).filter(Boolean) : []).forEach(addItem);
         wrap.classList.add("is-wide");
-        add(wrap, label, hint, list, h("button", { type: "button", class: "ad-btn", onclick: () => addItem(f.type === "strings" ? "" : { ...(f.newItem || {}) }) }, `＋ 新增${f.item || ""}`));
+        const bulkBtn = f.bulk ? h("button", { type: "button", class: "ad-btn ad-btn-primary", onclick: () => bulkPaste(list, addItem, number) }, "📋 一次貼上整份") : null;
+        add(wrap, label, hint, list, h("div", { class: "ad-actions" }, bulkBtn, h("button", { type: "button", class: "ad-btn", onclick: () => addItem(f.type === "strings" ? "" : { ...(f.newItem || {}) }) }, `＋ 新增${f.item || ""}`)));
         break;
       }
       default:
         add(wrap, label, h("input", { type: f.type === "url" ? "url" : "text", value: v, placeholder: f.placeholder, maxlength: f.max }), hint);
     }
     return wrap;
+  };
+  // 參考資料：把整份清單（每行一筆，可以有編號和 [閱讀資料](網址)）拆成一筆一筆
+  const parseRefs = (text) => text.split(/\r?\n/).map((line) => {
+    let t = line.trim().replace(/^(\d+\s*[.、．)）]|[（(\[]\d+[)）\]]|[-*•‧・])\s*/, "").trim();
+    if (!t) return null;
+    let url = "";
+    const md = t.match(/\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/);
+    if (md) {
+      url = md[2];
+      t = t.replace(md[0], "").trim() || md[1];
+    } else {
+      const bare = t.match(/<?(https?:\/\/[^\s<>]+)>?/);
+      if (bare) { url = bare[1].replace(/[。，、）)]+$/, ""); t = t.replace(bare[0], "").trim(); }
+    }
+    t = t.replace(/[\s:：、，,]+$/, "").replace(/^[\s:：]+/, "");
+    if (!url && t.length < 20 && /^(參考(文獻|資料)|文獻|延伸閱讀|references?|資料來源)/i.test(t)) return null;
+    if (!t && !url) return null;
+    return { title: t || url, url };
+  }).filter(Boolean);
+  const bulkPaste = (list, addItem, number) => {
+    const items = () => $$(":scope > .ad-item", list);
+    const existing = items().length;
+    const ta = h("textarea", { rows: 10, class: "bp-text", placeholder: "1. 衛生福利部國民健康署。國人膳食營養素參考攝取量。[閱讀資料](https://www.hpa.gov.tw/...)\n2. National Institutes of Health. Folate: Fact Sheet. https://ods.od.nih.gov/..." });
+    const preview = h("ol", { class: "bp-preview" });
+    const count = h("p", { class: "ad-small ad-muted" });
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    const close = () => { overlay.remove(); document.removeEventListener("keydown", onKey); };
+    const go = (replace) => {
+      const refs = parseRefs(ta.value);
+      if (!refs.length) return toast("沒有讀到任何一筆，請確認有貼上內容", "error");
+      if (replace) items().forEach((it) => list.removeChild(it));
+      refs.forEach((r) => addItem(r));
+      number();
+      close();
+      toast(`已${replace ? "換成" : "加入"} ${refs.length} 筆參考資料，記得按「儲存」`);
+    };
+    const btnAdd = h("button", { type: "button", class: "ad-btn ad-btn-primary", disabled: true, onclick: () => go(false) }, existing ? "加在原本的後面" : "放進去");
+    const btnReplace = existing ? h("button", { type: "button", class: "ad-btn", disabled: true, onclick: () => go(true) }, `取代原本的 ${existing} 筆`) : null;
+    const draw = () => {
+      const refs = parseRefs(ta.value);
+      preview.replaceChildren(...refs.map((r) => h("li", {}, r.title, r.url ? h("small", {}, r.url) : h("small", { class: "is-warn" }, "（沒有網址）"))));
+      const noUrl = refs.filter((r) => !r.url).length;
+      count.textContent = refs.length ? `會變成 ${refs.length} 筆${noUrl ? `，其中 ${noUrl} 筆沒有網址` : ""}：` : "";
+      btnAdd.disabled = !refs.length;
+      if (btnReplace) btnReplace.disabled = !refs.length;
+    };
+    ta.addEventListener("input", draw);
+    const overlay = h("div", { class: "tb-overlay", onmousedown: (e) => { if (e.target === overlay) close(); } },
+      h("div", { class: "tb-card", role: "dialog", "aria-modal": "true", "aria-label": "一次貼上整份參考資料" },
+        h("div", { class: "tb-head" }, h("h2", {}, "一次貼上整份參考資料"), h("button", { type: "button", class: "tb-x", title: "關閉", onclick: close }, "✕")),
+        h("p", { class: "tb-help" }, "把整份參考資料複製貼到下面，一行一筆。前面的編號、「參考文獻」這類標題會自動拿掉，網址會自動抓出來（[閱讀資料](網址) 或直接貼網址都可以）。下面可以先看拆好的樣子。"),
+        ta,
+        h("div", { class: "bp-scroll" }, count, preview),
+        h("div", { class: "tb-foot" }, h("span"), h("div", { class: "tb-foot-r" }, h("button", { type: "button", class: "ad-btn", onclick: close }, "取消"), btnReplace, btnAdd))));
+    document.body.append(overlay);
+    document.addEventListener("keydown", onKey);
+    ta.focus();
   };
   const formEl = (fields, data, ctx) => {
     const grid = h("div", { class: "ad-grid" });
@@ -331,7 +389,7 @@
     { name: "youtube", label: "YouTube 影片網址", wide: true, hint: "會顯示在文章最上方" },
     { name: "body", label: "內文", type: "markdown", hint: "可以從 Google 文件複製貼上；工具列可插入圖片、表格和 IG 貼文（IG 按鈕，或把貼文網址單獨放一行）。表格用工具列的 ▦ 按鈕，像試算表一樣點格子打字；從 Excel／Google 試算表複製的表格直接貼上也會自動轉好" },
     { name: "questions", label: "靠港小測驗", type: "list", item: "題", fields: QUESTION, newItem: { type: "single", answer: 1 }, hint: "讀者答完全部題目（不用全對）就能集章，建議 3 題" },
-    { name: "references", label: "參考資料", type: "list", item: "筆", fields: [{ name: "title", label: "名稱", wide: true }, { name: "url", label: "網址", wide: true }] },
+    { name: "references", label: "參考資料", type: "list", item: "筆", bulk: true, hint: "整份寫好的參考資料，按「📋 一次貼上整份」就會自動拆成一筆一筆", fields: [{ name: "title", label: "名稱", wide: true }, { name: "url", label: "網址", wide: true }] },
     { name: "featured", label: "設為首頁精選", type: "checkbox" },
     { name: "draft", label: "先隱藏（不在網站顯示）", type: "checkbox", hint: "還沒寫完，或想暫時下架時打開" },
     { name: "url_slug", label: "網址代稱", hint: "小寫英文、數字和連字號，例如 smart-carb-choice。上架後請不要再改" },

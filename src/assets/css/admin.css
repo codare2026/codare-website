@@ -179,3 +179,12 @@ video.ad-thumb { width: 220px; height: 124px; background: #000; }
   .tb-card { padding: 14px; max-height: calc(100vh - 16px); }
   .tb-grid td { min-width: 100px; }
 }
+
+/* bulk paste for references (admin.js bulkPaste) */
+.bp-text { width: 100%; box-sizing: border-box; min-height: 150px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font: 14px/1.6 var(--sans); resize: vertical; }
+.bp-text:focus { outline: none; border-color: var(--lake); box-shadow: 0 0 0 3px rgba(6, 109, 123, .12); }
+.bp-scroll { overflow: auto; min-height: 0; flex: 1; max-height: 34vh; }
+.bp-scroll p { margin: 0 0 6px; }
+.bp-preview { margin: 0; padding-left: 24px; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+.bp-preview small { display: block; color: var(--lake); font-size: 12px; word-break: break-all; }
+.bp-preview small.is-warn { color: var(--warn); }
