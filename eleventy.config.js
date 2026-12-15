@@ -1,5 +1,6 @@
 import { EleventyHtmlBasePlugin } from "@11ty/eleventy";
 import { buildSchema } from "./lib/schema.js";
+import "./src/assets/js/line-breaks.js"; // defines globalThis.cdNormalizeLineBreaks
 
 export default function (eleventyConfig) {
   // GitHub Pages project sites live under /<repo>/ — the HTML base plugin
@@ -39,6 +40,12 @@ export default function (eleventyConfig) {
   // a * run may also open or close.
   const CJK = /[⺀-⿿　-〿぀-ヿ㄀-ㇿ㐀-䶿一-鿿豈-﫿︰-﹏＀-￯]/;
   const isSpace = (ch) => !ch || /\s/.test(ch);
+  // One Enter = a new paragraph, and • ・ bullets pasted from other apps become a real list
+  eleventyConfig.amendLibrary("md", (md) => {
+    if (md.__lineBreaks) return;
+    md.__lineBreaks = true;
+    md.core.ruler.after("normalize", "line_breaks", (state) => { state.src = globalThis.cdNormalizeLineBreaks(state.src); });
+  });
   eleventyConfig.amendLibrary("md", (md) => {
     const State = md.inline.State.prototype;
     if (State.__cjkBold) return;

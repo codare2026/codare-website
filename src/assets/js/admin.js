@@ -216,6 +216,8 @@
         requestAnimationFrame(() => {
           wrap._mde = new EasyMDE({
             element: ta, spellChecker: false, status: false, autoDownloadFontAwesome: true, minHeight: "320px",
+            // preview the same way the site shows it: one Enter = a new paragraph, • ・ = a list
+            previewRender: (text) => wrap._mde.markdown(window.cdNormalizeLineBreaks ? window.cdNormalizeLineBreaks(text) : text),
             toolbar: ["heading-2", "heading-3", "bold", "|", "unordered-list", "ordered-list", "quote", "|", "link", "upload-image", igButton, tableButton, "|", "preview", "side-by-side", "guide"],
             uploadImage: true, imageAccept: "image/png, image/jpeg, image/webp, image/gif",
             imageUploadFunction: (file, ok, fail) => upload(file, ctx.folder || "articles", "inline").then((r) => ok(r.url)).catch((e) => fail(errText(e))),
@@ -786,9 +788,11 @@
   const checkSite = async (el) => {
     const dot = el.previousElementSibling;
     try {
-      const r = await fetch("https://api.github.com/repos/codare2026/codare-website/actions/workflows/deploy.yml/runs?per_page=1", { headers: { Accept: "application/vnd.github+json" } });
+      const r = await fetch("https://api.github.com/repos/codare2026/codare-website/actions/workflows/deploy.yml/runs?per_page=10", { headers: { Accept: "application/vnd.github+json" } });
       if (!r.ok) throw new Error(r.status);
-      const run = ((await r.json()).workflow_runs || [])[0];
+      // Saving a few things in a row queues several updates; GitHub cancels the extra ones because
+      // a newer update already covers them. A cancelled run is not a failure, so skip it.
+      const run = ((await r.json()).workflow_runs || []).find((x) => x.conclusion !== "cancelled");
       if (!run) throw new Error("none");
       if (run.status !== "completed") { dot.dataset.s = "busy"; el.textContent = `網站正在更新中（${ago(run.created_at)}開始，大約 2～3 分鐘）`; return; }
       if (run.conclusion === "success") { dot.dataset.s = "ok"; el.textContent = `網站正常運作中・上次更新 ${ago(run.updated_at)}`; return; }
