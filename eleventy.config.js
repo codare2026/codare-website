@@ -33,6 +33,28 @@ export default function (eleventyConfig) {
 
   eleventyConfig.addGlobalData("year", new Date().getFullYear());
 
+  // **粗體** next to Chinese text. Standard Markdown won't close "**重點：**後面的字" (a full-width
+  // colon before the ** and a Chinese character right after), so the stars showed on the page.
+  // When the character on the other side is Chinese/Japanese text or full-width punctuation,
+  // a * run may also open or close.
+  const CJK = /[⺀-⿿　-〿぀-ヿ㄀-ㇿ㐀-䶿一-鿿豈-﫿︰-﹏＀-￯]/;
+  const isSpace = (ch) => !ch || /\s/.test(ch);
+  eleventyConfig.amendLibrary("md", (md) => {
+    const State = md.inline.State.prototype;
+    if (State.__cjkBold) return;
+    State.__cjkBold = true;
+    const scan = State.scanDelims;
+    State.scanDelims = function (start, canSplitWord) {
+      const res = scan.call(this, start, canSplitWord);
+      if (this.src.charCodeAt(start) !== 0x2A) return res;
+      const before = start > 0 ? this.src[start - 1] : "";
+      const after = this.src[start + res.length] || "";
+      if (!res.can_close && !isSpace(before) && (CJK.test(after) || CJK.test(before))) res.can_close = true;
+      if (!res.can_open && !isSpace(after) && (CJK.test(before) || CJK.test(after))) res.can_open = true;
+      return res;
+    };
+  });
+
   // Wrap article tables so wide ones scroll sideways on phones instead of breaking the layout
   eleventyConfig.addTransform("wrapTables", (content, outputPath) =>
     outputPath && outputPath.endsWith(".html")
