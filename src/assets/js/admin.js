@@ -209,17 +209,20 @@
             cm.focus();
           },
         };
+        // tables: a spreadsheet-like editor instead of typing | and ---
+        const tableButton = { name: "table", className: "fa fa-table", title: "表格（插入新表格；游標在表格裡就是編輯它）", action: (ed) => window.CdTable.open(ed.codemirror) };
         wrap.classList.add("is-wide");
         add(wrap, label, hint, ta);
         requestAnimationFrame(() => {
           wrap._mde = new EasyMDE({
             element: ta, spellChecker: false, status: false, autoDownloadFontAwesome: true, minHeight: "320px",
-            toolbar: ["heading-2", "heading-3", "bold", "|", "unordered-list", "ordered-list", "quote", "|", "link", "upload-image", igButton, "table", "|", "preview", "side-by-side", "guide"],
+            toolbar: ["heading-2", "heading-3", "bold", "|", "unordered-list", "ordered-list", "quote", "|", "link", "upload-image", igButton, tableButton, "|", "preview", "side-by-side", "guide"],
             uploadImage: true, imageAccept: "image/png, image/jpeg, image/webp, image/gif",
             imageUploadFunction: (file, ok, fail) => upload(file, ctx.folder || "articles", "inline").then((r) => ok(r.url)).catch((e) => fail(errText(e))),
             imageMaxSize: 30 * 1024 * 1024,
             imageTexts: { sbInit: "也可以把圖片拖進來（會自動縮成寬 1200、約 180 KB）", sbOnDragEnter: "放開就上傳", sbOnDrop: "上傳中…", sbProgress: "上傳中 #progress#", sbOnUploaded: "上傳完成" },
           });
+          window.CdTable.attach(wrap._mde.codemirror, wrap);
         });
         break;
       }
@@ -326,7 +329,7 @@
     { name: "cover", label: "封面照片", type: "image", img: "cover", hint: imgHint("cover", "重點放中間，列表的小卡會裁切兩側。") },
     { name: "cover_alt", label: "照片說明（替代文字）", hint: "一句話描述照片內容" },
     { name: "youtube", label: "YouTube 影片網址", wide: true, hint: "會顯示在文章最上方" },
-    { name: "body", label: "內文", type: "markdown", hint: "可以從 Google 文件複製貼上；工具列可插入圖片、表格和 IG 貼文（IG 按鈕，或把貼文網址單獨放一行）" },
+    { name: "body", label: "內文", type: "markdown", hint: "可以從 Google 文件複製貼上；工具列可插入圖片、表格和 IG 貼文（IG 按鈕，或把貼文網址單獨放一行）。表格用工具列的 ▦ 按鈕，像試算表一樣點格子打字；從 Excel／Google 試算表複製的表格直接貼上也會自動轉好" },
     { name: "questions", label: "靠港小測驗", type: "list", item: "題", fields: QUESTION, newItem: { type: "single", answer: 1 }, hint: "讀者答完全部題目（不用全對）就能集章，建議 3 題" },
     { name: "references", label: "參考資料", type: "list", item: "筆", fields: [{ name: "title", label: "名稱", wide: true }, { name: "url", label: "網址", wide: true }] },
     { name: "featured", label: "設為首頁精選", type: "checkbox" },
